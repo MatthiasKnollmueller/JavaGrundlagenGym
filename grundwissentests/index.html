@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grundwissentests</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15181b;--mute:#5a6168;--line:#d9dde1;--soft:#f1f3f5;--acc:#0b7a6c;--accInk:#fff;--ok:#137a2f;--bad:#b3261e;--warn:#9a5b00;--ed:#1e1e1e;--edTab:#2d2d2d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.wide{max-width:1280px}
+header.band{background:var(--ed);color:#e9ecef;padding-block:20px}
+header h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:#b9c0c6}
+main.band{padding-block:24px 48px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--ed);color:#fff;padding-block:10px;font-size:16px}
+.bar{display:flex;gap:16px;justify-content:space-between;align-items:center}
+#sClock{font-variant-numeric:tabular-nums;font-weight:700;background:var(--edTab);border-radius:8px;padding:4px 12px}
+#sClock.warn{background:#8a1c1c}
+.panel{background:var(--soft);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.panel h2{font-size:19px;margin:0 0 10px}
+.task{border-top:4px solid var(--acc);padding-top:12px;margin-bottom:30px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--mute);margin-bottom:4px}
+.tag{background:var(--acc);color:var(--accInk);border-radius:6px;padding:2px 10px;font-weight:700}
+.prompt{font-size:18px;margin:6px 0 12px;max-width:75ch}
+code{font-family:"Courier Prime","Courier New",monospace;font-weight:700;background:var(--soft);padding:0 4px;border-radius:4px}
+.dt{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px 24px}
+.dt label{display:grid;grid-template-columns:28px minmax(0,1fr) 130px;align-items:center;gap:8px}
+.dt .l{font-weight:700;color:var(--mute)}
+select,.in{font:inherit;font-size:16px;padding:7px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:42px}
+select:focus,.in:focus{outline:none;border-color:var(--acc)}
+.in{width:100%}
+.in.short{max-width:320px;font-family:"Courier Prime","Courier New",monospace;font-weight:700}
+.in.num{width:90px}
+textarea.code{display:block;width:100%;font:16px/1.5 "Courier Prime","Courier New",monospace;background:var(--ed);color:#e6e6e6;border:2px solid #3a4046;border-radius:10px;padding:12px 14px;tab-size:3;resize:vertical;caret-color:#3dc9b0}
+textarea.code:focus{outline:none;border-color:var(--acc)}
+textarea:disabled,select:disabled,input:disabled{opacity:.8}
+.fl{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.b{display:inline-block;text-decoration:none;font:inherit;font-weight:700;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;border:2px solid var(--acc);background:var(--bg);color:var(--acc)}
+.b.p{background:var(--acc);color:var(--accInk)}
+.b.sm{font-size:14px;padding:4px 10px;min-height:32px;border-radius:8px}
+.b:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.hint{color:var(--bad);font-size:15px;min-height:1.4em;margin:6px 0 0}
+.warnTxt{color:var(--warn);font-size:14px;font-weight:700}
+.done{border:3px solid var(--acc);border-radius:12px;padding:18px 20px;margin-top:20px}
+.done textarea{width:100%;font:13px/1.4 "Courier New",monospace;word-break:break-all;border:2px solid var(--line);border-radius:8px;padding:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.modal>div{background:var(--bg);border-radius:14px;padding:22px 24px;max-width:460px}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:var(--edTab);color:#c9d0d6;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:14px;color:var(--mute);font-weight:700}
+td.be{white-space:nowrap;color:var(--mute)}
+td.grade{font-size:20px;font-weight:700;color:var(--acc);white-space:nowrap}
+.scroll{overflow-x:auto}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#tKey{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#tKey label{display:flex;gap:6px;align-items:center;font-size:15px}
+.free{border-left:4px solid var(--line);padding-left:12px;margin:10px 0}
+#tSaved{margin:0;padding-left:18px}#tSaved li{margin:6px 0}
+.dtask{border-top:2px solid var(--line);padding:12px 0 16px}
+.dtask.rev{background:#fff6e5;border-top-color:var(--warn);padding-inline:10px}
+.dtask p{margin:4px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.lbl{font-size:13px;color:var(--mute);font-weight:700}
+pre.ans{margin:2px 0 0;background:var(--ed);color:#e6e6e6;border-radius:8px;padding:10px 12px;font:15px/1.45 "Courier New",monospace;white-space:pre-wrap}
+pre.sol{background:#20352f}
+.checks{list-style:none;padding:0;margin:10px 0 0;font-size:15px}
+.checks li::before{content:"✔ ";color:var(--ok);font-weight:700}
+.checks li.x::before{content:"✘ ";color:var(--bad)}
+footer.band{padding-block:16px 26px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<!-- Startseite ohne Testlink -->
+<div id="vLand" hidden>
+ <header class="band"><div class="wrap"><h1>Grundwissentests</h1><p>Kurze Tests am PC mit Abgabecode</p></div></header>
+ <main class="band"><div class="wrap">
+  <div class="panel"><h2>Für Schülerinnen und Schüler</h2><p id="landMsg">Öffne den Testlink, den du von deiner Lehrkraft bekommen hast.</p></div>
+  <p class="note"><a href="#lehrer">Lehrerbereich</a></p>
+ </div></main>
+</div>
+
+<!-- Schülertest -->
+<div id="vStu" hidden>
+ <header class="band"><div class="wrap"><h1 id="sTitle"></h1><p id="sInfo"></p></div></header>
+ <div id="sStart" hidden><main class="band"><div class="wrap">
+  <div class="panel">
+   <h2>Bevor du beginnst</h2>
+   <p>Trage deinen Namen ein und starte den Test. Deine Antworten werden beim Tippen gespeichert. Lade die Seite nicht in einem neuen Fenster neu und schließe sie nicht, bevor du abgegeben hast.</p>
+   <label class="fl" for="sName">Vor- und Nachname</label><input id="sName" class="in" autocomplete="off" spellcheck="false">
+   <label class="fl" for="sKlasse">Klasse</label><input id="sKlasse" class="in" style="max-width:160px" autocomplete="off" spellcheck="false">
+   <p class="hint" id="sHint"></p>
+   <div class="acts"><button class="b p" id="sGo">Test beginnen</button></div>
+  </div>
+ </div></main></div>
+ <div id="sTest" hidden>
+  <div class="sticky band"><div class="wrap bar"><span id="sWho"></span><span id="sClock"></span></div></div>
+  <main class="band"><div class="wrap">
+   <div id="sTasks"></div>
+   <div class="acts"><button class="b p" id="sSubmit">Test abgeben</button></div>
+   <div class="done" id="sDone" hidden>
+    <h2>Abgegeben – dein Abgabecode</h2>
+    <p>Kopiere den <b>vollständigen</b> Code und gib ihn so ab, wie es deine Lehrkraft gesagt hat. Ohne diesen Code ist deine Abgabe nicht gültig.</p>
+    <textarea id="sCode" rows="7" readonly></textarea>
+    <div class="acts"><button class="b p" id="sCopy">Code kopieren</button><button class="b" id="sSave">Als Textdatei speichern</button><span class="note" id="sCopyMsg"></span></div>
+   </div>
+  </div></main>
+ </div>
+ <div class="modal" id="sModal" hidden><div role="dialog" aria-modal="true" aria-labelledby="sMh">
+  <h2 id="sMh">Test wirklich abgeben?</h2><p>Danach kannst du nichts mehr ändern.</p>
+  <div class="acts"><button class="b p" id="sOk">Ja, abgeben</button><button class="b" id="sCancel">Weiter bearbeiten</button></div>
+ </div></div>
+</div>
+
+<!-- Lehrerbereich -->
+<div id="vTea" hidden>
+ <header class="band"><div class="wrap wide"><h1>Grundwissentests – Lehrerbereich</h1><p>Tests zusammenstellen, Abgabecodes auswerten, Notenvorschlag</p>
+  <div class="tabs" id="tTabs"><button data-t="make">Test erstellen</button><button data-t="eval">Auswerten</button></div></div></header>
+ <main class="band"><div class="wrap wide">
+  <div class="panel">
+   <label class="fl" for="tPw">Lehrerpasswort (verschlüsselt die Abgaben; nur damit kannst du sie wieder öffnen)</label>
+   <input id="tPw" class="in" type="password" autocomplete="off" style="max-width:360px">
+   <p class="hint" id="tPwHint"></p>
+   <p class="note">Das Passwort wird nicht gespeichert und nirgends übertragen. Verwende für Test und Auswertung dasselbe Passwort.</p>
+  </div>
+
+  <section id="tMake">
+   <div class="panel">
+    <label class="fl" for="tTitle">Titel des Tests</label><input id="tTitle" class="in" placeholder="z. B. Klassendefinitionen" style="max-width:520px">
+    <label class="fl" for="tTime">Bearbeitungszeit in Minuten (0 = ohne Zeitlimit, bei Ablauf wird automatisch abgegeben)</label><input id="tTime" class="in num" type="number" min="0" max="180" value="0">
+   </div>
+   <div class="acts"><button class="b" id="tPreset">Wie Excel-Test „Klassendefinitionen“ (25 BE)</button><span class="note">Jede Schülerin und jeder Schüler bekommt eigene Zufallswerte, Aufgabentypen und BE bleiben gleich.</span></div>
+   <div class="scroll"><table class="t"><thead><tr><th>Aufgabentyp</th><th>Anzahl</th><th>BE je Aufgabe</th></tr></thead><tbody id="tTypes"></tbody></table></div>
+   <div id="tFree"></div>
+   <div class="acts"><button class="b sm" id="tAddFree">+ freie Aufgabe (von Hand bewertet)</button></div>
+   <div class="acts"><b id="tSum"></b><button class="b p" id="tMakeBtn">Testlink erzeugen</button></div>
+   <div class="panel" id="tLinkBox" hidden>
+    <h2>Testlink für die Klasse</h2>
+    <textarea id="tLink" class="in" rows="3" readonly style="font-size:13px;word-break:break-all"></textarea>
+    <div class="acts"><button class="b p" id="tCopy">Link kopieren</button><a class="b" id="tOpen" target="_blank" rel="noopener">Als Schüler ausprobieren</a></div>
+    <p class="note" id="tLinkMsg"></p>
+   </div>
+   <div class="panel" id="tSavedBox" hidden><h2>Zuletzt erstellte Tests (auf diesem Gerät)</h2><ul id="tSaved"></ul></div>
+  </section>
+
+  <section id="tEval" hidden>
+   <label class="fl" for="tCodes">Abgabecodes einfügen (beliebig viele, z. B. untereinander)</label>
+   <textarea id="tCodes" class="in" rows="7" style="font:13px/1.4 'Courier New',monospace"></textarea>
+   <div class="acts"><button class="b p" id="tRun">Auswerten</button><label class="b">Textdateien laden<input type="file" id="tFiles" accept=".txt,text/plain" multiple hidden></label><span class="note" id="tEvalMsg"></span></div>
+   <div class="panel"><h2>Notenschlüssel</h2><div id="tKey"></div><div class="row"><button class="b sm" id="tKeyReset">Standard (Note 4 ab 50 %)</button><span class="note" id="tKeyBE"></span></div></div>
+   <div id="tResBox" hidden>
+    <p class="warnTxt" id="tMulti"></p>
+    <div class="scroll"><table class="t" id="tRes"></table></div>
+    <div class="acts"><button class="b" id="tCsv">Als CSV exportieren (Excel)</button><span class="note">Deine Korrekturen werden auf diesem Gerät gespeichert.</span></div>
+    <div id="tDetail"></div>
+   </div>
+  </section>
+ </div></main>
+</div>
+
+<footer class="band"><div class="wrap">Grundwissentests Informatik · Aufgaben nach dem Wiederholungs-Generator Jgst. 10 · läuft ohne Server</div></footer>
+<script>/* TweetNaCl.js (Public Domain) */
+!function(i){"use strict";var m=function(r,n){this.hi=0|r,this.lo=0|n},v=function(r){var n,e=new Float64Array(16);if(r)for(n=0;n<r.length;n++)e[n]=r[n];return e},a=function(){throw new Error("no PRNG")},o=new Uint8Array(16),e=new Uint8Array(32);e[0]=9;var c=v(),w=v([1]),g=v([56129,1]),y=v([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),l=v([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),t=v([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),f=v([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),s=v([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]);function h(r,n){return r<<n|r>>>32-n}function b(r,n){var e=255&r[n+3];return(e=(e=e<<8|255&r[n+2])<<8|255&r[n+1])<<8|255&r[n+0]}function B(r,n){var e=r[n]<<24|r[n+1]<<16|r[n+2]<<8|r[n+3],t=r[n+4]<<24|r[n+5]<<16|r[n+6]<<8|r[n+7];return new m(e,t)}function p(r,n,e){var t;for(t=0;t<4;t++)r[n+t]=255&e,e>>>=8}function S(r,n,e){r[n]=e.hi>>24&255,r[n+1]=e.hi>>16&255,r[n+2]=e.hi>>8&255,r[n+3]=255&e.hi,r[n+4]=e.lo>>24&255,r[n+5]=e.lo>>16&255,r[n+6]=e.lo>>8&255,r[n+7]=255&e.lo}function u(r,n,e,t,o){var i,a=0;for(i=0;i<o;i++)a|=r[n+i]^e[t+i];return(1&a-1>>>8)-1}function A(r,n,e,t){return u(r,n,e,t,16)}function _(r,n,e,t){return u(r,n,e,t,32)}function U(r,n,e,t,o){var i,a,f,u=new Uint32Array(16),c=new Uint32Array(16),w=new Uint32Array(16),y=new Uint32Array(4);for(i=0;i<4;i++)c[5*i]=b(t,4*i),c[1+i]=b(e,4*i),c[6+i]=b(n,4*i),c[11+i]=b(e,16+4*i);for(i=0;i<16;i++)w[i]=c[i];for(i=0;i<20;i++){for(a=0;a<4;a++){for(f=0;f<4;f++)y[f]=c[(5*a+4*f)%16];for(y[1]^=h(y[0]+y[3]|0,7),y[2]^=h(y[1]+y[0]|0,9),y[3]^=h(y[2]+y[1]|0,13),y[0]^=h(y[3]+y[2]|0,18),f=0;f<4;f++)u[4*a+(a+f)%4]=y[f]}for(f=0;f<16;f++)c[f]=u[f]}if(o){for(i=0;i<16;i++)c[i]=c[i]+w[i]|0;for(i=0;i<4;i++)c[5*i]=c[5*i]-b(t,4*i)|0,c[6+i]=c[6+i]-b(n,4*i)|0;for(i=0;i<4;i++)p(r,4*i,c[5*i]),p(r,16+4*i,c[6+i])}else for(i=0;i<16;i++)p(r,4*i,c[i]+w[i]|0)}function E(r,n,e,t){U(r,n,e,t,!1)}function x(r,n,e,t){return U(r,n,e,t,!0),0}var d=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]);function K(r,n,e,t,o,i,a){var f,u,c=new Uint8Array(16),w=new Uint8Array(64);if(!o)return 0;for(u=0;u<16;u++)c[u]=0;for(u=0;u<8;u++)c[u]=i[u];for(;64<=o;){for(E(w,c,a,d),u=0;u<64;u++)r[n+u]=(e?e[t+u]:0)^w[u];for(f=1,u=8;u<16;u++)f=f+(255&c[u])|0,c[u]=255&f,f>>>=8;o-=64,n+=64,e&&(t+=64)}if(0<o)for(E(w,c,a,d),u=0;u<o;u++)r[n+u]=(e?e[t+u]:0)^w[u];return 0}function Y(r,n,e,t,o){return K(r,n,null,0,e,t,o)}function L(r,n,e,t,o){var i=new Uint8Array(32);return x(i,t,o,d),Y(r,n,e,t.subarray(16),i)}function T(r,n,e,t,o,i,a){var f=new Uint8Array(32);return x(f,i,a,d),K(r,n,e,t,o,i.subarray(16),f)}function k(r,n){var e,t=0;for(e=0;e<17;e++)t=t+(r[e]+n[e]|0)|0,r[e]=255&t,t>>>=8}var z=new Uint32Array([5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]);function R(r,n,e,t,o,i){var a,f,u,c,w=new Uint32Array(17),y=new Uint32Array(17),l=new Uint32Array(17),s=new Uint32Array(17),h=new Uint32Array(17);for(u=0;u<17;u++)y[u]=l[u]=0;for(u=0;u<16;u++)y[u]=i[u];for(y[3]&=15,y[4]&=252,y[7]&=15,y[8]&=252,y[11]&=15,y[12]&=252,y[15]&=15;0<o;){for(u=0;u<17;u++)s[u]=0;for(u=0;u<16&&u<o;++u)s[u]=e[t+u];for(s[u]=1,t+=u,o-=u,k(l,s),f=0;f<17;f++)for(u=w[f]=0;u<17;u++)w[f]=w[f]+l[u]*(u<=f?y[f-u]:320*y[f+17-u]|0)|0;for(f=0;f<17;f++)l[f]=w[f];for(u=c=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;for(c=c+l[16]|0,l[16]=3&c,c=5*(c>>>2)|0,u=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;c=c+l[16]|0,l[16]=c}for(u=0;u<17;u++)h[u]=l[u];for(k(l,z),a=0|-(l[16]>>>7),u=0;u<17;u++)l[u]^=a&(h[u]^l[u]);for(u=0;u<16;u++)s[u]=i[u+16];for(s[16]=0,k(l,s),u=0;u<16;u++)r[n+u]=l[u];return 0}function P(r,n,e,t,o,i){var a=new Uint8Array(16);return R(a,0,e,t,o,i),A(r,n,a,0)}function M(r,n,e,t,o){var i;if(e<32)return-1;for(T(r,0,n,0,e,t,o),R(r,16,r,32,e-32,r),i=0;i<16;i++)r[i]=0;return 0}function N(r,n,e,t,o){var i,a=new Uint8Array(32);if(e<32)return-1;if(L(a,0,32,t,o),0!==P(n,16,n,32,e-32,a))return-1;for(T(r,0,n,0,e,t,o),i=0;i<32;i++)r[i]=0;return 0}function O(r,n){var e;for(e=0;e<16;e++)r[e]=0|n[e]}function C(r){var n,e;for(e=0;e<16;e++)r[e]+=65536,n=Math.floor(r[e]/65536),r[(e+1)*(e<15?1:0)]+=n-1+37*(n-1)*(15===e?1:0),r[e]-=65536*n}function F(r,n,e){for(var t,o=~(e-1),i=0;i<16;i++)t=o&(r[i]^n[i]),r[i]^=t,n[i]^=t}function Z(r,n){var e,t,o,i=v(),a=v();for(e=0;e<16;e++)a[e]=n[e];for(C(a),C(a),C(a),t=0;t<2;t++){for(i[0]=a[0]-65517,e=1;e<15;e++)i[e]=a[e]-65535-(i[e-1]>>16&1),i[e-1]&=65535;i[15]=a[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,F(a,i,1-o)}for(e=0;e<16;e++)r[2*e]=255&a[e],r[2*e+1]=a[e]>>8}function G(r,n){var e=new Uint8Array(32),t=new Uint8Array(32);return Z(e,r),Z(t,n),_(e,0,t,0)}function q(r){var n=new Uint8Array(32);return Z(n,r),1&n[0]}function D(r,n){var e;for(e=0;e<16;e++)r[e]=n[2*e]+(n[2*e+1]<<8);r[15]&=32767}function I(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]+e[t]|0}function V(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]-e[t]|0}function X(r,n,e){var t,o,i=new Float64Array(31);for(t=0;t<31;t++)i[t]=0;for(t=0;t<16;t++)for(o=0;o<16;o++)i[t+o]+=n[t]*e[o];for(t=0;t<15;t++)i[t]+=38*i[t+16];for(t=0;t<16;t++)r[t]=i[t];C(r),C(r)}function j(r,n){X(r,n,n)}function H(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=253;0<=e;e--)j(t,t),2!==e&&4!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function J(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=250;0<=e;e--)j(t,t),1!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function Q(r,n,e){var t,o,i=new Uint8Array(32),a=new Float64Array(80),f=v(),u=v(),c=v(),w=v(),y=v(),l=v();for(o=0;o<31;o++)i[o]=n[o];for(i[31]=127&n[31]|64,i[0]&=248,D(a,e),o=0;o<16;o++)u[o]=a[o],w[o]=f[o]=c[o]=0;for(f[0]=w[0]=1,o=254;0<=o;--o)F(f,u,t=i[o>>>3]>>>(7&o)&1),F(c,w,t),I(y,f,c),V(f,f,c),I(c,u,w),V(u,u,w),j(w,y),j(l,f),X(f,c,f),X(c,u,y),I(y,f,c),V(f,f,c),j(u,f),V(c,w,l),X(f,c,g),I(f,f,w),X(c,c,f),X(f,w,l),X(w,u,a),j(u,y),F(f,u,t),F(c,w,t);for(o=0;o<16;o++)a[o+16]=f[o],a[o+32]=c[o],a[o+48]=u[o],a[o+64]=w[o];var s=a.subarray(32),h=a.subarray(16);return H(s,s),X(h,h,s),Z(r,h),0}function W(r,n){return Q(r,n,e)}function $(r,n){return a(n,32),W(r,n)}function rr(r,n,e){var t=new Uint8Array(32);return Q(t,e,n),x(r,o,t,d)}var nr=M,er=N;function tr(){var r,n,e,t=0,o=0,i=0,a=0,f=65535;for(e=0;e<arguments.length;e++)t+=(r=arguments[e].lo)&f,o+=r>>>16,i+=(n=arguments[e].hi)&f,a+=n>>>16;return new m((i+=(o+=t>>>16)>>>16)&f|(a+=i>>>16)<<16,t&f|o<<16)}function or(r,n){return new m(r.hi>>>n,r.lo>>>n|r.hi<<32-n)}function ir(){var r,n=0,e=0;for(r=0;r<arguments.length;r++)n^=arguments[r].lo,e^=arguments[r].hi;return new m(e,n)}function ar(r,n){var e,t,o=32-n;return n<32?(e=r.hi>>>n|r.lo<<o,t=r.lo>>>n|r.hi<<o):n<64&&(e=r.lo>>>n|r.hi<<o,t=r.hi>>>n|r.lo<<o),new m(e,t)}var fr=[new m(1116352408,3609767458),new m(1899447441,602891725),new m(3049323471,3964484399),new m(3921009573,2173295548),new m(961987163,4081628472),new m(1508970993,3053834265),new m(2453635748,2937671579),new m(2870763221,3664609560),new m(3624381080,2734883394),new m(310598401,1164996542),new m(607225278,1323610764),new m(1426881987,3590304994),new m(1925078388,4068182383),new m(2162078206,991336113),new m(2614888103,633803317),new m(3248222580,3479774868),new m(3835390401,2666613458),new m(4022224774,944711139),new m(264347078,2341262773),new m(604807628,2007800933),new m(770255983,1495990901),new m(1249150122,1856431235),new m(1555081692,3175218132),new m(1996064986,2198950837),new m(2554220882,3999719339),new m(2821834349,766784016),new m(2952996808,2566594879),new m(3210313671,3203337956),new m(3336571891,1034457026),new m(3584528711,2466948901),new m(113926993,3758326383),new m(338241895,168717936),new m(666307205,1188179964),new m(773529912,1546045734),new m(1294757372,1522805485),new m(1396182291,2643833823),new m(1695183700,2343527390),new m(1986661051,1014477480),new m(2177026350,1206759142),new m(2456956037,344077627),new m(2730485921,1290863460),new m(2820302411,3158454273),new m(3259730800,3505952657),new m(3345764771,106217008),new m(3516065817,3606008344),new m(3600352804,1432725776),new m(4094571909,1467031594),new m(275423344,851169720),new m(430227734,3100823752),new m(506948616,1363258195),new m(659060556,3750685593),new m(883997877,3785050280),new m(958139571,3318307427),new m(1322822218,3812723403),new m(1537002063,2003034995),new m(1747873779,3602036899),new m(1955562222,1575990012),new m(2024104815,1125592928),new m(2227730452,2716904306),new m(2361852424,442776044),new m(2428436474,593698344),new m(2756734187,3733110249),new m(3204031479,2999351573),new m(3329325298,3815920427),new m(3391569614,3928383900),new m(3515267271,566280711),new m(3940187606,3454069534),new m(4118630271,4000239992),new m(116418474,1914138554),new m(174292421,2731055270),new m(289380356,3203993006),new m(460393269,320620315),new m(685471733,587496836),new m(852142971,1086792851),new m(1017036298,365543100),new m(1126000580,2618297676),new m(1288033470,3409855158),new m(1501505948,4234509866),new m(1607167915,987167468),new m(1816402316,1246189591)];function ur(r,n,e){var t,o,i,a=[],f=[],u=[],c=[];for(o=0;o<8;o++)a[o]=u[o]=B(r,8*o);for(var w,y,l,s,h,v,g,b,p,A,_,U,E,x,d=0;128<=e;){for(o=0;o<16;o++)c[o]=B(n,8*o+d);for(o=0;o<80;o++){for(i=0;i<8;i++)f[i]=u[i];for(t=tr(u[7],ir(ar(x=u[4],14),ar(x,18),ar(x,41)),(p=u[4],A=u[5],_=u[6],0,U=p.hi&A.hi^~p.hi&_.hi,E=p.lo&A.lo^~p.lo&_.lo,new m(U,E)),fr[o],c[o%16]),f[7]=tr(t,ir(ar(b=u[0],28),ar(b,34),ar(b,39)),(l=u[0],s=u[1],h=u[2],0,v=l.hi&s.hi^l.hi&h.hi^s.hi&h.hi,g=l.lo&s.lo^l.lo&h.lo^s.lo&h.lo,new m(v,g))),f[3]=tr(f[3],t),i=0;i<8;i++)u[(i+1)%8]=f[i];if(o%16==15)for(i=0;i<16;i++)c[i]=tr(c[i],c[(i+9)%16],ir(ar(y=c[(i+1)%16],1),ar(y,8),or(y,7)),ir(ar(w=c[(i+14)%16],19),ar(w,61),or(w,6)))}for(o=0;o<8;o++)u[o]=tr(u[o],a[o]),a[o]=u[o];d+=128,e-=128}for(o=0;o<8;o++)S(r,8*o,a[o]);return e}var cr=new Uint8Array([106,9,230,103,243,188,201,8,187,103,174,133,132,202,167,59,60,110,243,114,254,148,248,43,165,79,245,58,95,29,54,241,81,14,82,127,173,230,130,209,155,5,104,140,43,62,108,31,31,131,217,171,251,65,189,107,91,224,205,25,19,126,33,121]);function wr(r,n,e){var t,o=new Uint8Array(64),i=new Uint8Array(256),a=e;for(t=0;t<64;t++)o[t]=cr[t];for(ur(o,n,e),e%=128,t=0;t<256;t++)i[t]=0;for(t=0;t<e;t++)i[t]=n[a-e+t];for(i[e]=128,i[(e=256-128*(e<112?1:0))-9]=0,S(i,e-8,new m(a/536870912|0,a<<3)),ur(o,i,e),t=0;t<64;t++)r[t]=o[t];return 0}function yr(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v(),c=v(),w=v();V(e,r[1],r[0]),V(w,n[1],n[0]),X(e,e,w),I(t,r[0],r[1]),I(w,n[0],n[1]),X(t,t,w),X(o,r[3],n[3]),X(o,o,l),X(i,r[2],n[2]),I(i,i,i),V(a,t,e),V(f,i,o),I(u,i,o),I(c,t,e),X(r[0],a,f),X(r[1],c,u),X(r[2],u,f),X(r[3],a,c)}function lr(r,n,e){var t;for(t=0;t<4;t++)F(r[t],n[t],e)}function sr(r,n){var e=v(),t=v(),o=v();H(o,n[2]),X(e,n[0],o),X(t,n[1],o),Z(r,t),r[31]^=q(e)<<7}function hr(r,n,e){var t,o;for(O(r[0],c),O(r[1],w),O(r[2],w),O(r[3],c),o=255;0<=o;--o)lr(r,n,t=e[o/8|0]>>(7&o)&1),yr(n,r),yr(r,r),lr(r,n,t)}function vr(r,n){var e=[v(),v(),v(),v()];O(e[0],t),O(e[1],f),O(e[2],w),X(e[3],t,f),hr(r,e,n)}function gr(r,n,e){var t,o=new Uint8Array(64),i=[v(),v(),v(),v()];for(e||a(n,32),wr(o,n,32),o[0]&=248,o[31]&=127,o[31]|=64,vr(i,o),sr(r,i),t=0;t<32;t++)n[t+32]=r[t];return 0}var br=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]);function pr(r,n){var e,t,o,i;for(t=63;32<=t;--t){for(e=0,o=t-32,i=t-12;o<i;++o)n[o]+=e-16*n[t]*br[o-(t-32)],e=Math.floor((n[o]+128)/256),n[o]-=256*e;n[o]+=e,n[t]=0}for(o=e=0;o<32;o++)n[o]+=e-(n[31]>>4)*br[o],e=n[o]>>8,n[o]&=255;for(o=0;o<32;o++)n[o]-=e*br[o];for(t=0;t<32;t++)n[t+1]+=n[t]>>8,r[t]=255&n[t]}function Ar(r){var n,e=new Float64Array(64);for(n=0;n<64;n++)e[n]=r[n];for(n=0;n<64;n++)r[n]=0;pr(r,e)}function _r(r,n,e,t){var o,i,a=new Uint8Array(64),f=new Uint8Array(64),u=new Uint8Array(64),c=new Float64Array(64),w=[v(),v(),v(),v()];wr(a,t,32),a[0]&=248,a[31]&=127,a[31]|=64;var y=e+64;for(o=0;o<e;o++)r[64+o]=n[o];for(o=0;o<32;o++)r[32+o]=a[32+o];for(wr(u,r.subarray(32),e+32),Ar(u),vr(w,u),sr(r,w),o=32;o<64;o++)r[o]=t[o];for(wr(f,r,e+64),Ar(f),o=0;o<64;o++)c[o]=0;for(o=0;o<32;o++)c[o]=u[o];for(o=0;o<32;o++)for(i=0;i<32;i++)c[o+i]+=f[o]*a[i];return pr(r.subarray(32),c),y}function Ur(r,n,e,t){var o,i=new Uint8Array(32),a=new Uint8Array(64),f=[v(),v(),v(),v()],u=[v(),v(),v(),v()];if(e<64)return-1;if(function(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v();if(O(r[2],w),D(r[1],n),j(o,r[1]),X(i,o,y),V(o,o,r[2]),I(i,r[2],i),j(a,i),j(f,a),X(u,f,a),X(e,u,o),X(e,e,i),J(e,e),X(e,e,o),X(e,e,i),X(e,e,i),X(r[0],e,i),j(t,r[0]),X(t,t,i),G(t,o)&&X(r[0],r[0],s),j(t,r[0]),X(t,t,i),G(t,o))return 1;q(r[0])===n[31]>>7&&V(r[0],c,r[0]),X(r[3],r[0],r[1])}(u,t))return-1;for(o=0;o<e;o++)r[o]=n[o];for(o=0;o<32;o++)r[o+32]=t[o];if(wr(a,r,e),Ar(a),hr(f,u,a),vr(u,n.subarray(32)),yr(f,u),sr(i,f),e-=64,_(n,0,i,0)){for(o=0;o<e;o++)r[o]=0;return-1}for(o=0;o<e;o++)r[o]=n[o+64];return e}function Er(r,n){if(32!==r.length)throw new Error("bad key size");if(24!==n.length)throw new Error("bad nonce size")}function xr(){for(var r=0;r<arguments.length;r++)if(!(arguments[r]instanceof Uint8Array))throw new TypeError("unexpected type, use Uint8Array")}function dr(r){for(var n=0;n<r.length;n++)r[n]=0}i.lowlevel={crypto_core_hsalsa20:x,crypto_stream_xor:T,crypto_stream:L,crypto_stream_salsa20_xor:K,crypto_stream_salsa20:Y,crypto_onetimeauth:R,crypto_onetimeauth_verify:P,crypto_verify_16:A,crypto_verify_32:_,crypto_secretbox:M,crypto_secretbox_open:N,crypto_scalarmult:Q,crypto_scalarmult_base:W,crypto_box_beforenm:rr,crypto_box_afternm:nr,crypto_box:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),nr(r,n,e,t,a)},crypto_box_open:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),er(r,n,e,t,a)},crypto_box_keypair:$,crypto_hash:wr,crypto_sign:_r,crypto_sign_keypair:gr,crypto_sign_open:Ur,crypto_secretbox_KEYBYTES:32,crypto_secretbox_NONCEBYTES:24,crypto_secretbox_ZEROBYTES:32,crypto_secretbox_BOXZEROBYTES:16,crypto_scalarmult_BYTES:32,crypto_scalarmult_SCALARBYTES:32,crypto_box_PUBLICKEYBYTES:32,crypto_box_SECRETKEYBYTES:32,crypto_box_BEFORENMBYTES:32,crypto_box_NONCEBYTES:24,crypto_box_ZEROBYTES:32,crypto_box_BOXZEROBYTES:16,crypto_sign_BYTES:64,crypto_sign_PUBLICKEYBYTES:32,crypto_sign_SECRETKEYBYTES:64,crypto_sign_SEEDBYTES:32,crypto_hash_BYTES:64,gf:v,D:y,L:br,pack25519:Z,unpack25519:D,M:X,A:I,S:j,Z:V,pow2523:J,add:yr,set25519:O,modL:pr,scalarmult:hr,scalarbase:vr},i.randomBytes=function(r){var n=new Uint8Array(r);return a(n,r),n},i.secretbox=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(32+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+32]=r[i];return M(o,t,t.length,n,e),o.subarray(16)},i.secretbox.open=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(16+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+16]=r[i];return t.length<32||0!==N(o,t,t.length,n,e)?null:o.subarray(32)},i.secretbox.keyLength=32,i.secretbox.nonceLength=24,i.secretbox.overheadLength=16,i.scalarMult=function(r,n){if(xr(r,n),32!==r.length)throw new Error("bad n size");if(32!==n.length)throw new Error("bad p size");var e=new Uint8Array(32);return Q(e,r,n),e},i.scalarMult.base=function(r){if(xr(r),32!==r.length)throw new Error("bad n size");var n=new Uint8Array(32);return W(n,r),n},i.scalarMult.scalarLength=32,i.scalarMult.groupElementLength=32,i.box=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox(r,n,o)},i.box.before=function(r,n){xr(r,n),function(r,n){if(32!==r.length)throw new Error("bad public key size");if(32!==n.length)throw new Error("bad secret key size")}(r,n);var e=new Uint8Array(32);return rr(e,r,n),e},i.box.after=i.secretbox,i.box.open=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox.open(r,n,o)},i.box.open.after=i.secretbox.open,i.box.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(32);return $(r,n),{publicKey:r,secretKey:n}},i.box.keyPair.fromSecretKey=function(r){if(xr(r),32!==r.length)throw new Error("bad secret key size");var n=new Uint8Array(32);return W(n,r),{publicKey:n,secretKey:new Uint8Array(r)}},i.box.publicKeyLength=32,i.box.secretKeyLength=32,i.box.sharedKeyLength=32,i.box.nonceLength=24,i.box.overheadLength=i.secretbox.overheadLength,i.sign=function(r,n){if(xr(r,n),64!==n.length)throw new Error("bad secret key size");var e=new Uint8Array(64+r.length);return _r(e,r,r.length,n),e},i.sign.open=function(r,n){if(xr(r,n),32!==n.length)throw new Error("bad public key size");var e=new Uint8Array(r.length),t=Ur(e,r,r.length,n);if(t<0)return null;for(var o=new Uint8Array(t),i=0;i<o.length;i++)o[i]=e[i];return o},i.sign.detached=function(r,n){for(var e=i.sign(r,n),t=new Uint8Array(64),o=0;o<t.length;o++)t[o]=e[o];return t},i.sign.detached.verify=function(r,n,e){if(xr(r,n,e),64!==n.length)throw new Error("bad signature size");if(32!==e.length)throw new Error("bad public key size");var t,o=new Uint8Array(64+r.length),i=new Uint8Array(64+r.length);for(t=0;t<64;t++)o[t]=n[t];for(t=0;t<r.length;t++)o[t+64]=r[t];return 0<=Ur(i,o,o.length,e)},i.sign.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(64);return gr(r,n),{publicKey:r,secretKey:n}},i.sign.keyPair.fromSecretKey=function(r){if(xr(r),64!==r.length)throw new Error("bad secret key size");for(var n=new Uint8Array(32),e=0;e<n.length;e++)n[e]=r[32+e];return{publicKey:n,secretKey:new Uint8Array(r)}},i.sign.keyPair.fromSeed=function(r){if(xr(r),32!==r.length)throw new Error("bad seed size");for(var n=new Uint8Array(32),e=new Uint8Array(64),t=0;t<32;t++)e[t]=r[t];return gr(n,e,!0),{publicKey:n,secretKey:e}},i.sign.publicKeyLength=32,i.sign.secretKeyLength=64,i.sign.seedLength=32,i.sign.signatureLength=64,i.hash=function(r){xr(r);var n=new Uint8Array(64);return wr(n,r,r.length),n},i.hash.hashLength=64,i.verify=function(r,n){return xr(r,n),0!==r.length&&0!==n.length&&(r.length===n.length&&0===u(r,0,n,0,r.length))},i.setPRNG=function(r){a=r},function(){var o="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(o&&o.getRandomValues){i.setPRNG(function(r,n){var e,t=new Uint8Array(n);for(e=0;e<n;e+=65536)o.getRandomValues(t.subarray(e,e+Math.min(n-e,65536)));for(e=0;e<n;e++)r[e]=t[e];dr(t)})}else"undefined"!=typeof require&&(o=require("crypto"))&&o.randomBytes&&i.setPRNG(function(r,n){var e,t=o.randomBytes(n);for(e=0;e<n;e++)r[e]=t[e];dr(t)})}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});</script>
+<script>/* ===== Kern: Zufall, Daten, Aufgabengeneratoren, Korrektur ===== */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function Rng(seed){const r=mulberry(seed);const o={
+ f:r,
+ int:(a,b)=>a+Math.floor(r()*(b-a+1)),
+ pick:arr=>arr[Math.floor(r()*arr.length)],
+ shuffle:arr=>{const x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}};
+ o.take=(arr,used,key)=>{const k=key||(x=>JSON.stringify(x));let free=arr.filter(x=>!used.has(k(x)));if(!free.length)free=arr;const x=o.pick(free);used.add(k(x));return x};
+ return o}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reEsc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ID='[A-Za-z_][A-Za-z0-9_]*';
+
+/* Code normalisieren: Kommentare weg, println vereinheitlichen, Leerraum um Satzzeichen entfernen; Literale bleiben unverändert */
+function norm(src){
+ let s=String(src||'');const lits=[];
+ s=s.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,m=>{lits.push(m);return '\u0001'+(lits.length-1)+'\u0002'});
+ s=s.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/[^\n]*/g,' ');
+ s=s.replace(/System\s*\.\s*out\s*\.\s*println/g,'println');
+ s=s.replace(/\s+/g,' ').replace(/\s*([(){};,=+\-*\/<>\[\].!&|])\s*/g,'$1').trim();
+ return s.replace(/\u0001(\d+)\u0002/g,(_,i)=>lits[+i]);
+}
+/* Werte vergleichen: Zahlen numerisch (1.0 = 1.00), sonst exakt */
+function sameVal(a,b){a=String(a).trim();b=String(b).trim();if(a===b)return true;
+ const na=/^-?\d+(\.\d+)?$/.test(a),nb=/^-?\d+(\.\d+)?$/.test(b);
+ if(na&&nb)return parseFloat(a)===parseFloat(b)&&(a.includes('.')===b.includes('.'));return false}
+
+/* ---------- Daten aus I10_2.0 Wdh_Aufgabengenerator3.xlsx ---------- */
+const D={
+ woerter:['Objekt','Klasse','Methode','Parameter','Datentyp','Zustand','Java','Attribut','Attributwert','Quelltext','Anna','Niklas','Hannah','Tim','Lea','Leon','Sarah','Finn','Leonie','Jan','Hallo','Hi','Ciao','Servus','Guten Tag','rot','gruen','blau','gelb','weiss','schwarz','orange','lila','violett','grau','int','double','boolean','char','String'],
+ klassen:['Spiel','Automat','Warenkorb','Bestellung','Woerterbuch','Zeichnung','Kalender','Spieler','Figur','Schueler','Lehrer','Schlange','Fenster','Artikel','Termin','Wort','Punkt','Rechteck','Ellipse','Buch','Haustier','Konto','Verein','Mitglied','Trainer','Mannschaft','Ticket','Rezept','Playlist','Wetterstation'],
+ /* Konstruktorköpfe: [Klasse, [[Typ,Name],...]] */
+ kkopf:[['Spiel',[]],['Automat',[]],['Warenkorb',[]],['Bestellung',[]],['Woerterbuch',[]],['Zeichnung',[]],['Kalender',[]],
+  ['Spieler',[['String','name']]],['Figur',[['int','typ']]],['Schueler',[['String','name']]],['Lehrer',[['String','name']]],['Schlange',[['int','anzahlMax']]],['Fenster',[['String','titel']]],
+  ['Artikel',[['String','bezeichnung'],['int','preis']]],['Termin',[['String','bezeichnung'],['int','dauer']]],['Wort',[['String','englisch'],['String','deutsch']]],['Punkt',[['int','x'],['int','y']]],
+  ['Rechteck',[['int','breite'],['int','hoehe']]],['Ellipse',[['int','radiusX'],['int','radiusY']]],['Buch',[['String','titel'],['String','autor']]],['Haustier',[['String','name']]],['Konto',[['int','kontonummer']]],
+  ['Verein',[['String','name']]],['Mitglied',[['String','name']]],['Trainer',[['String','name']]],['Mannschaft',[['int','anzahlSpieler']]],['Ticket',[['String','veranstaltung'],['int','preis']]],
+  ['Rezept',[['String','titel'],['int','anzahlZutaten']]],['Playlist',[['String','name']]],['Wetterstation',[['double','temperatur'],['double','luftfeuchtigkeit']]]],
+ /* Methoden: [Rückgabe, Name, [[Typ,Name],...], NamenVorgegeben] */
+ methoden:[['int','typGeben',[]],['String','empfangen',[]],['void','starten',[]],['void','beenden',[]],['int','platzSuchen',[]],['void','linksDrehen',[]],['void','rechtsDrehen',[]],['void','schritt',[]],['boolean','istLebendig',[]],['int','laengeGeben',[]],['boolean','istWand',[]],['boolean','istZiegel',[]],['int','preisGeben',[]],['int','gesamtpreisBerechnen',[]],['double','nullstelleFinden',[]],['void','vertikalSpiegeln',[]],['void','horizontalSpiegeln',[]],['boolean','istSichtbar',[]],['int','kontostandGeben',[]],['String','lehrkraftGeben',[]],['int','anzahlTeilnehmerGeben',[]],['double','richtungGeben',[]],
+  ['void','senden',[['String','text']],0],['String','verschluesseln',[['String','text']],0],['String','entschluesseln',[['String','text']],0],['void','erhoehen',[['int','betrag']],1],['void','schritt',[['int','anzahl']],1],['void','zustandWechseln',[['char','zeichen']],0],['void','verschieben',[['int','dx'],['int','dy']],1],['void','strecken',[['double','faktor']],1],['void','drehen',[['double','winkel']],1],['void','lehrkraftSetzen',[['String','lehrkraftNeu']],0],['void','eintragen',[['String','name']],1],['int','suchen',[['String','name']],1],['boolean','enthaelt',[['String','name']],1],['void','loeschen',[['String','name']],1],['void','farbeSetzen',[['String','farbeNeu']],1],['void','preisSetzen',[['int','preisNeu']],1],['void','bestellen',[['String','artikel'],['int','anzahl']],1],['int','zaehlen',[['String','artikel']],1],['void','einzahlen',[['int','betrag']],0],['void','abheben',[['int','betrag']],0],['boolean','reservieren',[['int','platznummer']],1],['void','typSetzen',[['int','typNeu']],1],['String','antworten',[['String','frage']],1],['void','grenzenSetzen',[['int','untergrenze'],['int','obergrenze']],1],['void','groesseSetzen',[['int','breiteNeu'],['int','hoeheNeu']],1],['int','addieren',[['int','zahl1'],['int','zahl2']],1],['int','mittelwertBerechnen',[['int','x'],['int','y']],1],['void','richtungSetzen',[['double','richtungNeu']],1],['void','mitgliedHinzufuegen',[['String','name']],1],['void','punkteAktualisieren',[['int','punkte']],1],['boolean','vergleichenMit',[['int','andererWert']],1],['void','farbeMischen',[['String','farbe1'],['String','farbe2']],1],['double','rabattBerechnen',[['double','prozent']],1],['void','anmelden',[['String','name']],1],['int','punkteVergleichen',[['int','punkte1'],['int','punkte2']],1],['void','groesseAnpassen',[['int','breiteNeu'],['int','hoeheNeu']],1]],
+ attribute:[['int','zaehler'],['int','anzahl'],['int','schrittweite'],['int','minimum'],['int','maximum'],['double','positionX'],['double','positionY'],['double','radius'],['boolean','sichtbar'],['String','vorname'],['String','nachname'],['char','initial'],['String','telefonnummer'],['String','bezeichnung'],['int','preis'],['String','titel'],['String','interpret'],['int','dauer'],['int','typ'],['int','anzahlSpieler'],['boolean','lebendig'],['int','status'],['int','kontostand'],['String','nummer'],['int','kreditrahmen'],['String','name'],['char','zustand'],['char','art'],['char','geschlecht'],['String','ort'],['int','punktzahl'],['double','groesse'],['boolean','angemeldet'],['String','spitzname'],['int','ranglistenplatz'],['char','note'],['String','verein'],['double','mitgliedsbeitrag'],['boolean','aktiv']],
+ /* Konstruktor mit einem Attribut: [Klasse, Typ, Attribut, Wert oder null=Parameter] */
+ kons1:[['Taste','boolean','gedrueckt','false'],['Zaehler','int','wert','0'],['Automat','int','zustand','1'],['Batterie','double','fuellstand','1.0'],['Figur','boolean','sichtbar','false'],['Gegner','boolean','lebendig','true'],['Spiel','int','anzahlSpieler','2'],['Unterricht','String','lehrkraft','"N.N."'],['Aufgabe','int','aufwand',null],['Haustier','String','name',null],['Schueler','String','name',null],['Lehrer','String','name',null],['Fenster','String','titel',null],['Artikel','String','bezeichnung',null],['Ampel','String','farbe',null],['Regal','int','anzahlFaecher',null],['Uhr','String','uhrzeit',null],['Fahrrad','String','farbe',null],['Rucksack','int','volumen',null]],
+ /* Konstruktor mit zwei Attributen: [Klasse, T1, a1, T2, a2, Wert2 oder null] */
+ kons2:[['Punkt','int','x','int','y',null],['Rechteck','int','breite','int','hoehe',null],['Ellipse','int','radiusX','int','radiusY',null],['Termin','String','bezeichnung','int','dauer','1'],['Bestellung','String','artikel','int','anzahl','1'],['Spieler','String','name','int','anzahlLeben',null],['Konto','int','kontonummer','int','kontostand','0'],['Medium','String','bezeichnung','boolean','ausgeliehen','false'],['Lampe','String','farbe','boolean','ein','false'],['Vokabel','String','englisch','String','deutsch',null],['Figur','int','x','int','y',null],['Buch','String','titel','String','autor',null],['Datei','String','name','int','dateityp',null]],
+ /* Objekte erzeugen: [Klasse, [[Typ, Name, Wertgenerator]...]] */
+ objekte:[['Wuerfel',[['int','augenzahl','w16']]],['Ampel',[['String','farbe','"rot"']]],['Konto',[['int','kontostand','i']]],['Spieler',[['String','name','"Mia"']]],['Fahrzeug',[['int','geschwindigkeit','i']]],['Buch',[['String','titel','"Die Insel"']]],['Timer',[['int','sekunden','i']]],['Ballon',[['boolean','aufgeblasen','b']]],
+  ['Punkt',[['int','x','i'],['int','y','i']]],['Rechteck',[['int','breite','i'],['int','hoehe','i']]],['Artikel',[['String','bezeichnung','"Heft"'],['int','preis','i']]],['Schueler',[['String','name','"Elias"'],['int','punktzahl','i']]],['Turnier',[['String','bezeichnung','"Stadtmeisterschaft"'],['int','anzahlTeams','i']]],['Getraenk',[['String','name','"Limonade"'],['double','preis','d']]]],
+ /* Fehlersuche: [fehlerhaft, korrigiert, Erklärung, optionale Alternativ-Regex (normalisiert)] */
+ fehler:[
+  ['private int anzahl','private int anzahl;','Jede Anweisung in Java muss mit einem Semikolon enden.'],
+  ['public class spieler\n{\n}','public class Spieler\n{\n}','Klassennamen beginnen immer mit einem Großbuchstaben.','^(public )?class Spieler\\{\\}$'],
+  ['public void Konto(int kontostandNeu)\n{\n   kontostand = kontostandNeu;\n}','public Konto(int kontostandNeu)\n{\n   kontostand = kontostandNeu;\n}','Ein Konstruktor hat nie einen Rückgabetyp (auch nicht void).'],
+  ['public void nameGeben()\n{\n   return name;\n}','public String nameGeben()\n{\n   return name;\n}','Eine Methode, die mit return einen Wert zurückliefert, braucht den passenden Rückgabetyp statt void.'],
+  ['public void nameSetzen(String name)\n{\n   name = name;\n}','public void nameSetzen(String nameNeu)\n{\n   name = nameNeu;\n}','Heißt der Parameter wie das Attribut, weist name = name; den Parameter nur sich selbst zu.','SETTER'],
+  ['public String name;','private String name;','Attribute werden private deklariert (Datenkapselung).'],
+  ['Punkt p = Punkt(3, 5);','Punkt p = new Punkt(3, 5);','Ein Objekt wird immer mit new erzeugt.'],
+  ['private int preis = 19.99;','private double preis = 19.99;','Zahlen mit Nachkommastellen benötigen den Datentyp double.'],
+  ['public void ausgeben()\n{\n   println(titel)\n}','public void ausgeben()\n{\n   println(titel);\n}','Auch Anweisungen innerhalb einer Methode enden mit einem Semikolon.'],
+  ['public void starten()\n   println("Start");\n}','public void starten()\n{\n   println("Start");\n}','Der Methodenrumpf muss in geschweifte Klammern eingeschlossen sein.']]
+};
+
+/* ---------- Bewertung über Prüfpunkte ---------- */
+function runChecks(list){let pts=0,max=0;const notes=[];for(const c of list){max+=c.p;const ok=!!c.ok;if(ok)pts+=c.p;notes.push({ok,l:c.l,p:c.p})}return{pts,max,notes}}
+const code=s=>`<code>${esc(s)}</code>`;
+const params=ps=>ps.map(p=>p[0]+' '+p[1]).join(', ');
+function paramRe(ps,named){ /* liefert Regex-Quelltext für Parameterliste, Namen frei wenn !named */
+ return ps.map(p=>reEsc(p[0])+' '+(named?reEsc(p[1]):ID)).join(',')}
+function bodyStmts(n){const m=n.match(/\)\{(.*)\}$/);if(!m)return null;return m[1].split(';').map(s=>s.trim()).filter(Boolean)}
+
+/* ---------- Aufgabentypen ---------- */
+const TYPES={
+ datentyp:{name:'Datentypen bestimmen',hint:'Zu sechs Werten den Datentyp angeben (Auswahl)',be:3,def:1},
+ kurz:{name:'Kurzfragen zu Attributen und Konstruktoren',hint:'Datentyp/Name eines Attributs, Klasse oder Parameterzahl eines Konstruktors',be:1,def:0},
+ klasse:{name:'Klassenrumpf notieren',hint:'public class X { }',be:1,def:1},
+ attribut:{name:'Attribut deklarieren',hint:'private int x;',be:1,def:2},
+ kkopf:{name:'Konstruktor-Rumpf notieren',hint:'äußere Klammer eines Konstruktors',be:2,def:1},
+ mkopf:{name:'Methoden-Rumpf notieren',hint:'äußere Klammer einer Methode mit Parametern/Rückgabe',be:2,def:2},
+ kons1:{name:'Konstruktor mit einem Attribut',hint:'Attribut mit Wert oder Parameter initialisieren',be:2,def:1},
+ kons2:{name:'Konstruktor mit zwei Attributen',hint:'zwei Attribute initialisieren',be:3,def:1},
+ getset:{name:'Setzen-/Geben-Methode',hint:'Setter oder Getter für ein Attribut',be:2,def:3},
+ ausgabe:{name:'Ausgabe-Methode',hint:'Attributwert mit println ausgeben',be:2,def:1},
+ objekt:{name:'Objekt erzeugen',hint:'Konto k = new Konto(50);',be:2,def:0},
+ fehler:{name:'Fehlersuche',hint:'fehlerhaften Code korrigieren',be:2,def:0}
+};
+const ORDER=Object.keys(TYPES);
+
+/* Wert für Datentyp-Aufgabe */
+function dtValue(R,t){
+ if(t==='int'){const k=R.int(0,2);return String(k===0?R.int(-3,10):k===1?R.int(-200,200):R.int(-999,9999))}
+ if(t==='double'){const k=R.int(0,3);if(k===0)return R.int(-60,99)+'.0';if(k===1)return(R.int(-99,99)/10).toFixed(1);if(k===2)return(R.int(1,99)/100).toFixed(2).replace(/0$/,'');return(R.int(-9999,9999)/100).toFixed(2)}
+ if(t==='boolean')return R.pick(['true','false']);
+ if(t==='char'){const k=R.int(0,9);if(k<6){let c=String.fromCharCode(R.int(33,126));if(c==="'"||c==='\\')c='x';return "'"+c+"'"}if(k<9)return "'"+R.int(0,9)+"'";return "'\\u"+R.int(0,65535).toString(16).toUpperCase().padStart(4,'0')+"'"}
+ const k=R.int(0,9);if(k<4)return '"'+R.pick(D.woerter)+'"';if(k<6)return '"'+R.int(-3,10)+'"';if(k<7)return '"'+(R.int(-99,99)/10).toFixed(1)+'"';if(k<8)return '""';let c=String.fromCharCode(R.int(33,126));if(c==='"'||c==='\\')c='x';return '"'+c+'"'
+}
+function randVal(R,g){if(g==='i')return String(R.int(1,99)*(R.f()<.3?10:1));if(g==='w16')return String(R.int(1,6));if(g==='b')return R.pick(['true','false']);if(g==='d')return(R.int(50,450)/100).toFixed(2);return g}
+
+const GEN={
+ datentyp(R,U,cnt){
+  const all=['int','double','boolean','char','String'];const n=cnt||6;
+  let types=R.shuffle(all);while(types.length<n)types.push(R.pick(all));types=R.shuffle(types.slice(0,n));
+  const vals=[];const seen=new Set();for(const t of types){let v,g=0;do{v=dtValue(R,t);g++}while(seen.has(v)&&g<20);seen.add(v);vals.push([v,t])}
+  return{type:'datentyp',be:n*0.5,prompt:'Gib zu folgenden Werten jeweils den Datentyp an.',input:{kind:'select',items:vals.map(v=>v[0]),options:all},
+   sol:vals.map((v,i)=>String.fromCharCode(97+i)+') '+v[0]+'  →  '+v[1]).join('\n'),
+   grade(a){a=Array.isArray(a)?a:[];return runChecks(vals.map((v,i)=>({l:String.fromCharCode(97+i)+') '+v[0]+' ist '+v[1],p:0.5,ok:a[i]===v[1]})))}}
+ },
+ kurz(R,U){
+  const k=R.int(0,3);let prompt,ans,expl;
+  if(k<2){const at=R.take(D.attribute,U.attr);const decl='private '+at[0]+' '+at[1]+';';
+   if(k===0){prompt='Gib den Datentyp des folgenden Attributs an: '+code(decl);ans=at[0]}else{prompt='Gib den Namen des folgenden Attributs an: '+code(decl);ans=at[1]}}
+  else{const kk=R.take(D.kkopf.filter(x=>x[1].length),U.kkopf);const h='public '+kk[0]+'('+params(kk[1])+')';
+   if(k===2){prompt='Gib an, zu welcher Klasse folgender Konstruktor gehört: '+code(h);ans=kk[0]}else{prompt='Gib an, wie viele Parameter folgender Konstruktor hat: '+code(h);ans=String(kk[1].length)}}
+  return{type:'kurz',be:1,prompt,input:{kind:'text'},sol:ans,grade(a){return runChecks([{l:'Antwort '+ans,p:1,ok:String(a||'').trim().replace(/;$/,'')===ans}])}}
+ },
+ klasse(R,U){const K=R.take(D.klassen,U.klasse);
+  return{type:'klasse',be:1,prompt:'Notiere den Rumpf (die äußere Klammer) der Klasse '+code(K)+'.',input:{kind:'code',rows:4},sol:'public class '+K+'\n{\n}',
+   grade(a){const n=norm(a);return runChecks([{l:'Schlüsselwort class und Klassenname '+K,p:.5,ok:new RegExp('^(public )?class '+K+'\\{').test(n)},{l:'geschweifte Klammern { }',p:.5,ok:/\{\}$/.test(n)&&/^(public )?class /.test(n)}])}}
+ },
+ attribut(R,U){const at=R.take(D.attribute,U.attr);
+  return{type:'attribut',be:1,prompt:'Notiere die Deklaration eines Attributs '+code(at[1])+' vom Typ '+code(at[0])+'.',input:{kind:'code',rows:2},sol:'private '+at[0]+' '+at[1]+';',
+   grade(a){const n=norm(a);return runChecks([{l:'Datentyp, Name und Semikolon',p:.5,ok:new RegExp('(^| )'+at[0]+' '+at[1]+';$').test(n)},{l:'Zugriffsmodifikator private',p:.5,ok:new RegExp('^private '+at[0]+' '+at[1]+';?$').test(n)}])}}
+ },
+ kkopf(R,U){const kk=R.take(D.kkopf,U.kkopf);const[K,ps]=kk;
+  const desc=ps.length===0?'der keinen Parameter bekommt':ps.length===1?'der einen Parameter '+code(ps[0][1])+' vom Typ '+code(ps[0][0])+' bekommt':(ps[0][0]===ps[1][0]?'der zwei Parameter '+code(ps[0][1])+' und '+code(ps[1][1])+' vom Typ '+code(ps[0][0])+' bekommt':'der einen Parameter '+code(ps[0][1])+' vom Typ '+code(ps[0][0])+' und einen Parameter '+code(ps[1][1])+' vom Typ '+code(ps[1][0])+' bekommt (in dieser Reihenfolge)');
+  return{type:'kkopf',be:2,prompt:'Notiere den Rumpf (die äußere Klammer) eines Konstruktors der Klasse '+code(K)+', '+desc+'.',input:{kind:'code',rows:4},sol:'public '+K+'('+params(ps)+')\n{\n}',
+   grade(a){const n=norm(a);return runChecks([
+    {l:'Zugriffsmodifikator public',p:.5,ok:new RegExp('^public '+K+'\\(').test(n)},
+    {l:'Name '+K+' ohne Rückgabetyp',p:.5,ok:new RegExp('^(public )?'+K+'\\(').test(n)},
+    {l:'Parameterliste ('+params(ps)+')',p:.5,ok:new RegExp(K+'\\('+paramRe(ps,true)+'\\)').test(n)},
+    {l:'geschweifte Klammern { }',p:.5,ok:/\)\{\}$/.test(n)}])}}
+ },
+ mkopf(R,U){const m=R.take(D.methoden,U.meth,x=>x[1]+x[2].length);const[ret,name,ps,named]=m;
+  let pd;if(ps.length===0)pd='die keinen Parameter bekommt';
+  else if(ps.length===1)pd='die einen Parameter '+(named?code(ps[0][1])+' ':'')+'vom Typ '+code(ps[0][0])+' bekommt';
+  else if(ps[0][0]===ps[1][0])pd='die zwei Parameter '+(named?code(ps[0][1])+' und '+code(ps[1][1])+' ':'')+'vom Typ '+code(ps[0][0])+' bekommt';
+  else pd='die einen Parameter '+(named?code(ps[0][1])+' ':'')+'vom Typ '+code(ps[0][0])+' und einen Parameter '+(named?code(ps[1][1])+' ':'')+'vom Typ '+code(ps[1][0])+' bekommt';
+  const rd=ret==='void'?'und keinen Wert zurückliefert':ret==='boolean'?'und true oder false zurückliefert':'und einen Wert vom Typ '+code(ret)+' zurückliefert';
+  const free=ps.length&&!named?' Den Parameternamen darfst du frei wählen.':'';
+  return{type:'mkopf',be:2,prompt:'Notiere den Rumpf (die äußere Klammer) einer Methode '+code(name)+', '+pd+' '+rd+'.'+free,input:{kind:'code',rows:4},sol:'public '+ret+' '+name+'('+params(ps)+')\n{\n}',
+   grade(a){const n=norm(a);return runChecks([
+    {l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},
+    {l:'Rückgabetyp '+ret+' und Name '+name,p:.5,ok:new RegExp('^(public )?'+ret+' '+name+'\\(').test(n)},
+    {l:'Parameterliste ('+(ps.length?params(ps):'leer')+')'+(ps.length&&!named?', Name frei':''),p:.5,ok:new RegExp(name+'\\('+paramRe(ps,named)+'\\)').test(n)},
+    {l:'geschweifte Klammern { }',p:.5,ok:/\)\{\}$/.test(n)}])}}
+ },
+ kons1(R,U){const k=R.take(D.kons1,U.kons);const[K,T,A,V]=k;
+  const prompt='Implementiere für die Klasse '+code(K)+' einen Konstruktor, der das Attribut '+code(A)+(V!==null?' mit dem Wert '+code(V)+' initialisiert.':' vom Typ '+code(T)+' mit einem Parameterwert initialisiert. Den Parameternamen darfst du frei wählen.');
+  const sol='public '+K+'('+(V===null?T+' '+A+'Neu':'')+')\n{\n   '+A+' = '+(V===null?A+'Neu':V)+';\n}';
+  return{type:'kons1',be:2,prompt,input:{kind:'code',rows:6},sol,
+   grade(a){const n=norm(a);let p=null;const hm=n.match(new RegExp('^(public )?'+K+'\\(('+reEsc(T)+' ('+ID+'))?\\)\\{'));if(hm)p=hm[3]||null;
+    const headOk=!!hm&&(V===null?!!p:!p);
+    const st=bodyStmts(n)||[];const okAssign=st.length===1&&assignOk(st[0],A,V===null?p:V,V===null);
+    return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Konstruktorkopf '+K+'('+(V===null?T+' …':'')+') ohne Rückgabetyp',p:.5,ok:headOk},{l:'Zuweisung an '+A+(V===null?' aus dem Parameter':' = '+V),p:1,ok:okAssign}])}}
+ },
+ kons2(R,U){const k=R.take(D.kons2,U.kons);const[K,T1,A1,T2,A2,V2]=k;
+  let prompt;if(V2===null)prompt='Implementiere für die Klasse '+code(K)+' einen Konstruktor, der die Attribute '+code(A1)+(T1!==T2?' vom Typ '+code(T1):'')+' und '+code(A2)+(T1===T2?', jeweils':'')+' vom Typ '+code(T2)+' mit Parameterwerten initialisiert. Die Parameternamen darfst du frei wählen.';
+  else prompt='Implementiere für die Klasse '+code(K)+' einen Konstruktor, der das Attribut '+code(A1)+' vom Typ '+code(T1)+' mit einem Parameterwert und das Attribut '+code(A2)+' mit dem Wert '+code(V2)+' initialisiert. Den Parameternamen darfst du frei wählen.';
+  const sol='public '+K+'('+T1+' '+A1+'Neu'+(V2===null?', '+T2+' '+A2+'Neu':'')+')\n{\n   '+A1+' = '+A1+'Neu;\n   '+A2+' = '+(V2===null?A2+'Neu':V2)+';\n}';
+  return{type:'kons2',be:3,prompt,input:{kind:'code',rows:7},sol,
+   grade(a){const n=norm(a);const hm=n.match(new RegExp('^(public )?'+K+'\\(([^)]*)\\)\\{'));let ps=[];
+    if(hm&&hm[2])ps=hm[2].split(',').map(x=>x.split(' '));
+    const wantTypes=V2===null?[T1,T2]:[T1];
+    const typesOk=ps.length===wantTypes.length&&ps.every(p=>p.length===2&&new RegExp('^'+ID+'$').test(p[1]))&&(ps.map(p=>p[0]).join()===wantTypes.join()||ps.map(p=>p[0]).reverse().join()===wantTypes.join());
+    const headOk=!!hm&&/^public /.test(n)&&typesOk;
+    const st=bodyStmts(n)||[];
+    const pOf=T=>ps.filter(p=>p[0]===T).map(p=>p[1]);
+    const ok1=st.some(s=>pOf(T1).some(p=>assignOk(s,A1,p,true)));
+    const ok2=st.some(s=>V2===null?pOf(T2).some(p=>assignOk(s,A2,p,true)):assignOk(s,A2,V2,false));
+    const distinct=V2!==null||!(T1===T2&&ps.length===2&&st.length>=2&&ps[0][1]&&new Set(st.map(s=>s.split('=')[1])).size<2);
+    return runChecks([{l:'Konstruktorkopf mit passender Parameterliste',p:1,ok:headOk},{l:'Zuweisung an '+A1,p:1,ok:ok1&&distinct},{l:'Zuweisung an '+A2+(V2!==null?' = '+V2:''),p:1,ok:ok2&&distinct}])}}
+ },
+ getset(R,U){const at=R.take(D.attribute,U.attr);const[T,A]=at;const set=R.f()<.5;
+  const prompt='Implementiere eine '+(set?'Setzen':'Geben')+'-Methode für das Attribut '+code(A)+' vom Typ '+code(T)+'.'+(set?' Methoden- und Parameternamen darfst du frei wählen.':' Den Methodennamen darfst du frei wählen.');
+  const sol=set?'public void '+A+'Setzen('+T+' '+A+'Neu)\n{\n   '+A+' = '+A+'Neu;\n}':'public '+T+' '+A+'Geben()\n{\n   return '+A+';\n}';
+  return{type:'getset',be:2,prompt,input:{kind:'code',rows:6},sol,
+   grade(a){const n=norm(a);
+    const pub={l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)};
+    if(set){const hm=n.match(new RegExp('^(public )?void '+ID+'\\('+reEsc(T)+' ('+ID+')\\)\\{'));const p=hm&&hm[2];const st=bodyStmts(n)||[];
+     return runChecks([pub,{l:'Methodenkopf void …('+T+' …)',p:.5,ok:!!hm},{l:'Zuweisung '+A+' = Parameter',p:1,ok:!!p&&st.length===1&&assignOk(st[0],A,p,true)}])}
+    const hm=new RegExp('^(public )?'+reEsc(T)+' '+ID+'\\(\\)\\{').test(n);const st=bodyStmts(n)||[];
+    return runChecks([pub,{l:'Methodenkopf '+T+' …()',p:.5,ok:hm},{l:'return '+A+';',p:1,ok:st.length===1&&new RegExp('^return (this\\.)?'+A+'$').test(st[0])}])}}
+ },
+ ausgabe(R,U){const at=R.take(D.attribute,U.attr);const[T,A]=at;
+  return{type:'ausgabe',be:2,prompt:'Implementiere eine Methode, die den Wert des Attributs '+code(A)+' vom Typ '+code(T)+' in der Konsole ausgibt. Den Methodennamen darfst du frei wählen.',input:{kind:'code',rows:6},
+   sol:'public void '+A+'Ausgeben()\n{\n   println('+A+');\n}',
+   grade(a){const n=norm(a);const st=bodyStmts(n)||[];return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Methodenkopf void …()',p:.5,ok:new RegExp('^(public )?void '+ID+'\\(\\)\\{').test(n)},{l:'println('+A+');',p:1,ok:st.length===1&&new RegExp('^println\\((this\\.)?'+A+'\\)$').test(st[0])}])}}
+ },
+ objekt(R,U){const o=R.take(D.objekte,U.obj);const[K,ats]=o;const vals=ats.map(x=>randVal(R,x[2]));
+  const sig='public '+K+'('+ats.map(x=>x[0]+' '+x[1]+'Neu').join(', ')+')';
+  const prompt='Der Konstruktor der Klasse '+code(K)+' lautet '+code(sig)+'. Erzeuge im Hauptprogramm ein Objekt der Klasse '+code(K)+', bei dem '+ats.map((x,i)=>'das Attribut '+code(x[1])+' den Wert '+code(vals[i])+' bekommt').join(' und ')+'. Den Objektnamen darfst du frei wählen.';
+  const obj=K.charAt(0).toLowerCase()+K.slice(1)+'1';
+  const sol=K+' '+obj+' = new '+K+'('+vals.join(', ')+');';
+  return{type:'objekt',be:2,prompt,input:{kind:'code',rows:2},sol,
+   grade(a){const n=norm(a);const m=n.match(new RegExp('new '+K+'\\((.*)\\);?$'));let argsOk=false;
+    if(m){const args=m[1].match(/"(?:[^"\\]|\\.)*"|[^,]+/g)||[];argsOk=args.length===vals.length&&args.every((x,i)=>sameVal(x,vals[i]))}
+    return runChecks([{l:'Deklaration '+K+' name =',p:.5,ok:new RegExp('^(var|'+K+') '+ID+'=').test(n)},{l:'new '+K+'( … )',p:.5,ok:new RegExp('='+'new '+K+'\\(').test(n)},{l:'richtige Werte in richtiger Reihenfolge',p:.5,ok:argsOk},{l:'Semikolon',p:.5,ok:/\);$/.test(n)}])}}
+ },
+ fehler(R,U){const f=R.take(D.fehler,U.fehler,x=>x[0]);const[bad,good,why,alt]=f;
+  return{type:'fehler',be:2,prompt:'In folgendem Code hat sich ein Fehler eingeschlichen. Korrigiere den Code im Eingabefeld.',input:{kind:'code',rows:Math.max(3,bad.split('\n').length+1),start:bad},sol:good+'\n\nFehler: '+why,
+   grade(a){const n=norm(a);let ok=n===norm(good);
+    if(!ok&&alt==='SETTER'){const m=n.match(new RegExp('^public void nameSetzen\\(String ('+ID+')\\)\\{(this\\.)?name=('+ID+');\\}$'));ok=!!m&&m[3]===m[1]&&(m[1]!=='name'||!!m[2])}
+    else if(!ok&&alt)ok=new RegExp(alt).test(n);
+    const unchanged=n===norm(bad);
+    const r=runChecks([{l:unchanged?'Code wurde nicht verändert':'Code fehlerfrei korrigiert',p:2,ok}]);if(!ok&&!unchanged&&n)r.review=true;return r}}
+ },
+ frei(R,U,cnt,def){const be=+def.be||2;
+  return{type:'frei',be,prompt:esc(def.p||'Freie Aufgabe').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>'),input:{kind:'code',rows:10},sol:def.s||'(von der Lehrkraft zu bewerten)',
+   grade(a){return{pts:0,max:be,notes:[{ok:false,l:'von Hand bewerten',p:be}],review:true,manual:true}}}
+ }
+};
+/* Zuweisung prüfen: a = x; bei Parameter mit gleichem Namen wie Attribut nur mit this. */
+function assignOk(s,A,x,isParam){if(x==null)return false;const m=s.match(new RegExp('^(this\\.)?'+A+'=(.+)$'));if(!m)return false;
+ if(isParam){if(m[2]!==x&&m[2]!=='this.'+x)return false;if(x===A&&!m[1])return false;if(m[2]==='this.'+x)return false;return true}
+ return sameVal(m[2],x)}
+
+/* Test aus Konfiguration und Seed erzeugen (deterministisch) */
+function buildTest(cfg,seed){const R=Rng(seed);const U={attr:new Set(),kkopf:new Set(),klasse:new Set(),meth:new Set(),kons:new Set(),obj:new Set(),fehler:new Set()};const tasks=[];
+ for(const[t,c]of cfg.ty){if(!GEN[t]||!c)continue;if(t==='datentyp'){tasks.push(GEN.datentyp(R,U,c))}else for(let i=0;i<c;i++)tasks.push(GEN[t](R,U))}
+ for(const f of(cfg.fr||[]))tasks.push(GEN.frei(R,U,1,f));
+ return tasks}
+function totalBE(cfg){try{return buildTest(cfg,1).reduce((s,t)=>s+t.be,0)}catch(e){return 0}}
+
+/* Notenvorschlag */
+const DEFAULT_KEY=[87.5,75,62.5,50,25];
+function gradeOf(pct,key){key=key||DEFAULT_KEY;for(let i=0;i<5;i++)if(pct>=key[i]-1e-9)return i+1;return 6}
+
+</script>
+<script>/* ===== Oberfläche: Schülertest und Lehrerbereich ===== */
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+function b64u(bytes){let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ub64u(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const s=atob(str);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+async function pipe(bytes,stream){const r=new Response(new Blob([bytes]).stream().pipeThrough(stream));return new Uint8Array(await r.arrayBuffer())}
+async function pack(obj){const raw=enc.encode(JSON.stringify(obj));if(typeof CompressionStream==='function'){try{const z=await pipe(raw,new CompressionStream('deflate-raw'));const o=new Uint8Array(z.length+1);o[0]=1;o.set(z,1);return o}catch(e){}}const o=new Uint8Array(raw.length+1);o[0]=0;o.set(raw,1);return o}
+async function unpack(b){const body=b.slice(1);const raw=b[0]===1?await pipe(body,new DecompressionStream('deflate-raw')):body;return JSON.parse(dec.decode(raw))}
+function teacherKeys(pw){const sk=nacl.hash(enc.encode('gwt-v1|'+pw)).slice(0,32);return nacl.box.keyPair.fromSecretKey(sk)}
+async function seal(obj,pk){const eph=nacl.box.keyPair();const nonce=nacl.randomBytes(24);const box=nacl.box(await pack(obj),nonce,pk,eph.secretKey);
+ const out=new Uint8Array(32+24+box.length);out.set(eph.publicKey,0);out.set(nonce,32);out.set(box,56);return 'GWT1-'+b64u(out)}
+async function open_(codeStr,keys){const b=ub64u(codeStr.replace(/^GWT1-/,''));if(b.length<60)throw new Error('kurz');const m=nacl.box.open(b.slice(56),b.slice(32,56),b.slice(0,32),keys.secretKey);if(!m)throw new Error('schluessel');return unpack(m)}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function fmtTime(ms){const d=new Date(ms);return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function fmtDur(s){s=Math.round(s);const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')+' min'}
+const fmtBE=x=>String(Math.round(x*2)/2).replace('.',',');
+function md(s){return s.replace(/`([^`]+)`/g,(_,c)=>'<code>'+c+'</code>')}
+
+/* ---------- Routing ---------- */
+function route(){const h=location.hash;
+ for(const v of['vLand','vStu','vTea'])$(v).hidden=true;
+ if(h.startsWith('#t=')){let cfg;try{cfg=JSON.parse(dec.decode(ub64u(h.slice(3))))}catch(e){cfg=null}
+  if(!cfg||!cfg.pk){$('vLand').hidden=false;$('landMsg').textContent='Der Testlink ist unvollständig. Bitte den Link noch einmal vollständig öffnen.';return}
+  $('vStu').hidden=false;Student.init(cfg);return}
+ if(/^#lehr/i.test(h)){$('vTea').hidden=false;Teacher.init();return}
+ $('vLand').hidden=false}
+addEventListener('hashchange',()=>location.reload());
+
+/* ---------- Schüler ---------- */
+const Student={
+ init(cfg){this.cfg=cfg;this.key='gwt-s-'+cfg.id;document.title=cfg.ti+' – Grundwissentest';$('sTitle').textContent=cfg.ti;
+  try{this.S=JSON.parse(sessionStorage.getItem(this.key)||'null')}catch(e){this.S=null}
+  const pre=buildTest(cfg,1);$('sInfo').textContent=pre.length+' Aufgaben · '+fmtBE(pre.reduce((s,t)=>s+t.be,0))+' BE'+(cfg.tl?' · Bearbeitungszeit '+cfg.tl+' Minuten':'');
+  if(!this.S){$('sStart').hidden=false;$('sGo').onclick=()=>this.start();return}
+  this.run()},
+ save(){sessionStorage.setItem(this.key,JSON.stringify(this.S))},
+ start(){const n=$('sName').value.trim(),k=$('sKlasse').value.trim();if(n.length<3){$('sHint').textContent='Trage deinen vollständigen Namen ein.';return}
+  const sk='gwt-starts-'+this.cfg.id;const starts=(+localStorage.getItem(sk)||0)+1;localStorage.setItem(sk,starts);
+  const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+  this.S={n,k,seed,t0:Date.now(),a:[],w:[],ps:0,pl:0,st:starts,sub:false};this.save();this.run()},
+ run(){const S=this.S;$('sStart').hidden=true;$('sTest').hidden=false;$('sWho').textContent=S.n+(S.k?' ('+S.k+')':'');
+  this.tasks=buildTest(this.cfg,S.seed);this.render();
+  if(S.sub){this.showCode();return}
+  this.watch();this.tick();this.timer=setInterval(()=>this.tick(),1000);
+  $('sSubmit').onclick=()=>{$('sModal').hidden=false;$('sOk').focus()};$('sCancel').onclick=()=>{$('sModal').hidden=true};$('sOk').onclick=()=>{$('sModal').hidden=true;this.submit(false)}},
+ render(){const S=this.S;let h='';
+  this.tasks.forEach((t,i)=>{const a=S.a[i];h+=`<section class="task"><div class="meta"><span class="tag">Aufgabe ${i+1}</span><span>${fmtBE(t.be)} BE</span></div><p class="prompt">${t.prompt}</p>`;
+   if(t.input.kind==='select'){h+='<div class="dt">'+t.input.items.map((v,j)=>`<label><span class="l">${String.fromCharCode(97+j)})</span><code>${esc(v)}</code><select data-i="${i}" data-j="${j}"><option value="">– wählen –</option>${t.input.options.map(o=>`<option${a&&a[j]===o?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')+'</div>'}
+   else if(t.input.kind==='text')h+=`<input class="in short" data-i="${i}" autocomplete="off" spellcheck="false" value="${esc(a??'')}">`;
+   else h+=`<textarea class="code" data-i="${i}" rows="${t.input.rows}" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(a??t.input.start??'')}</textarea>`;
+   h+='</section>'});
+  $('sTasks').innerHTML=h;
+  $('sTasks').querySelectorAll('[data-i]').forEach(el=>{
+   el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{if(this.S.sub)return;const i=+el.dataset.i;if(el.dataset.j!==undefined){const arr=Array.isArray(S.a[i])?S.a[i]:[];arr[+el.dataset.j]=el.value;S.a[i]=arr}else S.a[i]=el.value;this.save()});
+   el.addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';S.ps++;S.pl+=t.length;this.save()});
+   if(el.tagName==='TEXTAREA')el.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=el.selectionStart;el.setRangeText('   ',s,el.selectionEnd,'end');el.dispatchEvent(new Event('input'))}})})},
+ watch(){const S=this.S;let away=null;
+  const leave=()=>{if(away===null&&!S.sub)away=Date.now()};
+  const back=()=>{if(away!==null){const d=(Date.now()-away)/1000;if(d>=1){S.w.push([Math.round((away-S.t0)/1000),Math.round(d)]);this.save()}away=null}};
+  document.addEventListener('visibilitychange',()=>document.hidden?leave():back());addEventListener('blur',leave);addEventListener('focus',back)},
+ tick(){const S=this.S;const el=(Date.now()-S.t0)/1000;
+  if(this.cfg.tl){const rest=this.cfg.tl*60-el;$('sClock').textContent='noch '+fmtDur(Math.max(0,rest));$('sClock').classList.toggle('warn',rest<120);if(rest<=0&&!S.sub)this.submit(true)}
+  else $('sClock').textContent=fmtDur(el)},
+ async submit(auto){const S=this.S;if(S.sub)return;clearInterval(this.timer);S.sub=true;S.t1=Date.now();S.auto=auto;
+  const c={...this.cfg};delete c.pk;
+  const payload={v:1,c,n:S.n,k:S.k,s:S.seed,t0:S.t0,t1:S.t1,a:S.a,w:S.w,ps:S.ps,pl:S.pl,st:S.st,au:auto?1:0};
+  S.code=await seal(payload,ub64u(this.cfg.pk));this.save();this.showCode()},
+ showCode(){const S=this.S;$('sTasks').querySelectorAll('[data-i]').forEach(el=>el.disabled=true);$('sSubmit').hidden=true;$('sClock').textContent='abgegeben';
+  $('sDone').hidden=false;$('sCode').value=S.code;$('sDone').scrollIntoView({behavior:'smooth'});
+  $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('sCopyMsg').textContent='Code kopiert.'}catch(e){$('sCode').select();document.execCommand('copy');$('sCopyMsg').textContent='Code markiert und kopiert.'}};
+  $('sSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([S.code+'\n'],{type:'text/plain'}));a.download=('Abgabe_'+S.n).replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.txt';a.click()}}
+};
+
+/* ---------- Lehrkraft ---------- */
+const Teacher={
+ init(){document.title='Grundwissentests – Lehrerbereich';
+  $('tPw').value=sessionStorage.getItem('gwt-pw')||'';$('tPw').oninput=()=>sessionStorage.setItem('gwt-pw',$('tPw').value);
+  document.querySelectorAll('#tTabs button').forEach(b=>b.onclick=()=>this.tab(b.dataset.t));
+  this.buildForm();this.loadSaved();this.evalInit();this.tab('make')},
+ tab(t){document.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$('tMake').hidden=t!=='make';$('tEval').hidden=t!=='eval'},
+ pw(){const p=$('tPw').value;if(p.length<6){$('tPwHint').textContent='Bitte ein Lehrerpasswort mit mindestens 6 Zeichen eintragen.';$('tPw').focus();return null}$('tPwHint').textContent='';return p},
+ buildForm(){let h='';for(const t of ORDER){const T=TYPES[t];h+=`<tr><td><b>${T.name}</b><br><span class="note">${esc(T.hint)}</span></td><td><input type="number" min="0" max="${t==='datentyp'?12:6}" step="1" class="in num" data-t="${t}" value="0"></td><td class="be">${t==='datentyp'?'0,5 je Wert':fmtBE(T.be)}</td></tr>`}
+  $('tTypes').innerHTML=h;this.free=[];
+  $('tTypes').querySelectorAll('input').forEach(i=>i.oninput=()=>this.sum());
+  $('tPreset').onclick=()=>{const p={datentyp:6,klasse:1,attribut:2,kkopf:1,mkopf:2,kons1:1,kons2:1,getset:3,ausgabe:1};$('tTypes').querySelectorAll('input').forEach(i=>i.value=p[i.dataset.t]||0);if(!$('tTitle').value)$('tTitle').value='Klassendefinitionen';this.sum()};
+  $('tAddFree').onclick=()=>{this.free.push({p:'',be:2});this.renderFree()};
+  $('tMakeBtn').onclick=()=>this.make();this.sum()},
+ renderFree(){$('tFree').innerHTML=this.free.map((f,i)=>`<div class="free"><label class="fl">Freie Aufgabe ${i+1}: Aufgabenstellung (wird von dir von Hand bewertet; \`Code\` in Backticks)</label><textarea class="in" data-f="${i}" rows="3">${esc(f.p)}</textarea><div class="row"><label class="fl">BE <input type="number" min="0.5" step="0.5" class="in num" data-fb="${i}" value="${f.be}"></label><button class="b sm" data-fx="${i}">entfernen</button></div></div>`).join('');
+  $('tFree').querySelectorAll('[data-f]').forEach(e=>e.oninput=()=>{this.free[+e.dataset.f].p=e.value});
+  $('tFree').querySelectorAll('[data-fb]').forEach(e=>e.oninput=()=>{this.free[+e.dataset.fb].be=+e.value||0;this.sum()});
+  $('tFree').querySelectorAll('[data-fx]').forEach(e=>e.onclick=()=>{this.free.splice(+e.dataset.fx,1);this.renderFree()});this.sum()},
+ cfg(){const ty=[];$('tTypes').querySelectorAll('input').forEach(i=>{const n=Math.max(0,Math.min(+i.max,parseInt(i.value)||0));if(n)ty.push([i.dataset.t,n])});
+  return{v:1,ti:$('tTitle').value.trim()||'Grundwissentest',ty,fr:this.free.filter(f=>f.p.trim()).map(f=>({p:f.p.trim(),be:f.be})),tl:Math.max(0,parseInt($('tTime').value)||0)}},
+ sum(){const c=this.cfg();const tasks=buildTest(c,1);$('tSum').textContent=tasks.length+' Aufgaben · '+fmtBE(tasks.reduce((s,t)=>s+t.be,0))+' BE'},
+ make(){const pw=this.pw();if(!pw)return;const c=this.cfg();if(!c.ty.length&&!c.fr.length){$('tLinkBox').hidden=false;$('tLink').value='';$('tLinkMsg').textContent='Wähle mindestens eine Aufgabe aus.';return}
+  c.id=b64u(nacl.randomBytes(6));c.pk=b64u(teacherKeys(pw).publicKey);
+  const link=location.origin+location.pathname+'#t='+b64u(enc.encode(JSON.stringify(c)));
+  $('tLinkBox').hidden=false;$('tLink').value=link;$('tLinkMsg').textContent='Link erstellt. Merke dir das Lehrerpasswort: Nur damit lassen sich die Abgabecodes dieses Tests öffnen.';$('tOpen').href=link;
+  $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('tLinkMsg').textContent='Link kopiert.'}catch(e){$('tLink').select()}};
+  const saved=JSON.parse(localStorage.getItem('gwt-tests')||'[]');saved.unshift({ti:c.ti,link,d:Date.now(),be:fmtBE(buildTest(c,1).reduce((s,t)=>s+t.be,0))});localStorage.setItem('gwt-tests',JSON.stringify(saved.slice(0,30)));this.loadSaved()},
+ loadSaved(){const saved=JSON.parse(localStorage.getItem('gwt-tests')||'[]');$('tSavedBox').hidden=!saved.length;
+  $('tSaved').innerHTML=saved.map((s,i)=>`<li><b>${esc(s.ti)}</b> <span class="note">${fmtTime(s.d)} · ${s.be} BE</span> <button class="b sm" data-cp="${i}">Link kopieren</button> <a class="b sm" href="${esc(s.link)}" target="_blank" rel="noopener">öffnen</a></li>`).join('');
+  $('tSaved').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(saved[+b.dataset.cp].link);b.textContent='kopiert'}catch(e){}})},
+
+ /* ----- Auswertung ----- */
+ evalInit(){this.key=JSON.parse(localStorage.getItem('gwt-key')||'null')||DEFAULT_KEY.slice();
+  $('tKey').innerHTML=this.key.map((v,i)=>`<label>Note ${i+1} ab <input type="number" class="in num" min="0" max="100" step="0.5" data-k="${i}" value="${v}"> %</label>`).join('')+'<span class="note">darunter Note 6</span>';
+  $('tKey').querySelectorAll('input').forEach(e=>e.oninput=()=>{this.key[+e.dataset.k]=+e.value;localStorage.setItem('gwt-key',JSON.stringify(this.key));this.table()});
+  $('tKeyReset').onclick=()=>{localStorage.removeItem('gwt-key');this.key=DEFAULT_KEY.slice();$('tKey').querySelectorAll('input').forEach((e,i)=>e.value=this.key[i]);this.table()};
+  $('tFiles').onchange=async e=>{for(const f of e.target.files)$('tCodes').value+='\n'+await f.text();e.target.value=''};
+  $('tRun').onclick=()=>this.run();$('tCsv').onclick=()=>this.csv()},
+ async run(){const pw=this.pw();if(!pw)return;const keys=teacherKeys(pw);
+  const chunks=$('tCodes').value.split(/(?=GWT1-)/).map(c=>c.replace(/\s+/g,'')).filter(c=>c.startsWith('GWT1-')).map(c=>'GWT1-'+c.slice(5).replace(/[^A-Za-z0-9_-].*$/,''));
+  const seen=new Set();this.rows=[];let bad=0,dup=0;
+  for(const c of chunks){if(seen.has(c)){dup++;continue}seen.add(c);
+   try{const p=await open_(c,keys);const tasks=buildTest(p.c,p.s);const id=p.c.id+'-'+p.s+'-'+hashStr(p.n);
+    const res=tasks.map((t,i)=>t.grade(p.a[i]));this.rows.push({p,tasks,res,id})}catch(e){bad++}}
+  this.rows.sort((a,b)=>a.p.n.localeCompare(b.p.n,'de'));
+  $('tEvalMsg').textContent=this.rows.length+' Abgabe(n) gelesen'+(bad?' · '+bad+' Code(s) beschädigt oder mit anderem Lehrerpasswort erstellt':'')+(dup?' · '+dup+' doppelt eingefügt':'')+(chunks.length?'':' · keine Abgabecodes gefunden (sie beginnen mit GWT1-)');
+  this.table();$('tDetail').innerHTML=''},
+ ov(id){return JSON.parse(localStorage.getItem('gwt-ov-'+id)||'{}')},
+ score(r){const ov=this.ov(r.id);let pts=0,max=0,open=0;r.res.forEach((x,i)=>{max+=x.max;if(ov[i]!=null)pts+=ov[i];else{pts+=x.pts;if(x.review)open++}});return{pts,max,open,pct:max?pts/max*100:0}},
+ table(){const rows=this.rows||[];$('tResBox').hidden=!rows.length;if(!rows.length)return;
+  const titles=new Set(rows.map(r=>r.p.c.ti+' ('+r.p.c.id+')'));
+  $('tMulti').textContent=titles.size>1?'Achtung: Die Codes stammen aus '+titles.size+' verschiedenen Tests: '+[...titles].join(', '):'';
+  const names={};rows.forEach(r=>{const k=r.p.n.toLowerCase();names[k]=(names[k]||0)+1});
+  let h='<thead><tr><th>Name</th><th>Klasse</th><th>Test</th><th>Beginn</th><th>Dauer</th><th title="Fenster oder Tab verlassen">Fensterwechsel</th><th title="Einfügen aus der Zwischenablage">Einfügen</th><th>BE</th><th>%</th><th>Notenvorschlag</th><th></th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{const s=this.score(r),p=r.p,wt=p.w.reduce((a,x)=>a+x[1],0);const g=gradeOf(s.pct,this.key);
+   const flags=[];if(names[p.n.toLowerCase()]>1)flags.push('Name mehrfach');if(p.st>1)flags.push(p.st+'. Start an diesem PC');if(p.au)flags.push('Zeit abgelaufen');
+   h+=`<tr data-r="${i}"><td><b>${esc(p.n)}</b>${flags.length?'<br><span class="warnTxt">'+flags.join(' · ')+'</span>':''}</td><td>${esc(p.k||'')}</td><td>${esc(p.c.ti)}</td><td>${fmtTime(p.t0)}</td><td>${fmtDur((p.t1-p.t0)/1000)}</td><td class="${p.w.length?'warnTxt':''}">${p.w.length?p.w.length+'× · '+fmtDur(wt):'–'}</td><td class="${p.ps?'warnTxt':''}">${p.ps?p.ps+'× ('+p.pl+' Zeichen)':'–'}</td><td>${fmtBE(s.pts)} / ${fmtBE(s.max)}</td><td>${Math.round(s.pct)}</td><td class="grade">${g}${s.open?' <span class="warnTxt" title="Aufgaben ohne sichere automatische Bewertung">('+s.open+' prüfen)</span>':''}</td><td><button class="b sm" data-d="${i}">Details</button></td></tr>`});
+  $('tRes').innerHTML=h+'</tbody>';
+  const max=rows[0]?this.score(rows[0]).max:0;$('tKeyBE').textContent=max?'Bei '+fmtBE(max)+' BE: '+this.key.map((k,i)=>'Note '+(i+1)+' ab '+fmtBE(Math.ceil(k/100*max*2)/2)+' BE').join(' · '):'';
+  $('tRes').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>this.detail(+b.dataset.d))},
+ detail(i){const r=this.rows[i],p=r.p,ov=this.ov(r.id);this.cur=i;
+  let h=`<h3>${esc(p.n)}${p.k?' ('+esc(p.k)+')':''} – ${esc(p.c.ti)}</h3><p class="note">Beginn ${fmtTime(p.t0)}, Abgabe ${fmtTime(p.t1)}${p.au?' (automatisch, Zeit abgelaufen)':''}. `+
+   (p.w.length?'Fenster verlassen: '+p.w.map(x=>'nach '+fmtDur(x[0])+' für '+x[1]+' s').join('; ')+'.':'Fenster nie verlassen.')+(p.ps?' Einfügen aus der Zwischenablage: '+p.ps+'× mit insgesamt '+p.pl+' Zeichen.':'')+'</p>';
+  r.tasks.forEach((t,j)=>{const x=r.res[j],a=p.a[j];const shown=Array.isArray(a)?t.input.items.map((v,k)=>String.fromCharCode(97+k)+') '+v+'  →  '+(a[k]||'–')).join('\n'):(a==null||a===''?'(keine Antwort)':String(a));
+   h+=`<div class="dtask${x.review&&ov[j]==null?' rev':''}"><div class="meta"><span class="tag">Aufgabe ${j+1}</span><span>${TYPES[t.type]?TYPES[t.type].name:'Freie Aufgabe'}</span></div><p>${t.prompt}</p>
+   <div class="two"><div><div class="lbl">Antwort</div><pre class="ans">${esc(shown)}</pre></div><div><div class="lbl">Musterlösung</div><pre class="ans sol">${esc(t.sol)}</pre></div></div>
+   <ul class="checks">${x.notes.map(n=>`<li class="${n.ok?'':'x'}">${esc(n.l)} <span class="note">(${fmtBE(n.p)} BE)</span></li>`).join('')}</ul>
+   <div class="row">Automatisch: <b>${fmtBE(x.pts)} / ${fmtBE(x.max)} BE</b>${x.review?' <span class="warnTxt">bitte prüfen</span>':''} · <label>Deine Bewertung <input type="number" class="in num" min="0" max="${x.max}" step="0.5" data-o="${j}" value="${ov[j]??''}" placeholder="${fmtBE(x.pts)}"></label></div></div>`});
+  $('tDetail').innerHTML=h;
+  $('tDetail').querySelectorAll('[data-o]').forEach(e=>e.oninput=()=>{const o=this.ov(r.id);if(e.value==='')delete o[+e.dataset.o];else o[+e.dataset.o]=Math.max(0,Math.min(+e.max,+e.value));localStorage.setItem('gwt-ov-'+r.id,JSON.stringify(o));e.closest('.dtask').classList.remove('rev');this.table()});
+  $('tDetail').scrollIntoView({behavior:'smooth'})},
+ csv(){const rows=this.rows||[];const L=[['Name','Klasse','Test','Beginn','Dauer (min)','Fensterwechsel','Zeit außerhalb (s)','Einfügen','BE','max. BE','Prozent','Notenvorschlag']];
+  rows.forEach(r=>{const s=this.score(r),p=r.p;L.push([p.n,p.k||'',p.c.ti,fmtTime(p.t0),((p.t1-p.t0)/60000).toFixed(1).replace('.',','),p.w.length,p.w.reduce((a,x)=>a+x[1],0),p.ps,fmtBE(s.pts),fmtBE(s.max),String(Math.round(s.pct*10)/10).replace('.',','),gradeOf(s.pct,this.key)])});
+  const txt='\ufeff'+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='Auswertung_'+((rows[0]&&rows[0].p.c.ti)||'Test').replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.csv';a.click()}
+};
+route();
+</script>
+</body>
+</html>
