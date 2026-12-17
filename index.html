@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java-Grundstrukturen üben</title>
+<meta name="claude:search" content="Übungsseite für Java-Grundstrukturen mit zufällig erzeugten Aufgaben in drei Levels: anklicken, Lücken ergänzen, Klassen und Methoden selbst schreiben. Themen sind Variablen, Verzweigungen, Schleifen, Klassen, Konstruktoren, Methoden, Objekte, Datenkapselung, Arrays und Objektbeziehungen. Code erscheint im dunklen Editor-Stil, mit Punktestand und Musterlösungen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181b,#e9ecef);--mute:light-dark(#5a6168,#9aa3ab);
+--line:light-dark(#d9dde1,#2c3136);--soft:light-dark(#f1f3f5,#1b1f22);
+--acc:light-dark(#0b7a6c,#3dc9b0);--accInk:light-dark(#ffffff,#0b1412);
+--ok:light-dark(#137a2f,#5fd17e);--bad:light-dark(#b3261e,#ff7b72);
+--ed:#1e1e1e;--edTab:#2d2d2d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--ed);color:#e9ecef;padding-block:22px 0}
+header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0 0 18px;color:#b9c0c6;max-width:62ch}
+.lv{display:flex;gap:4px;flex-wrap:wrap}
+.lv button{flex:1 1 180px;text-align:left;border:0;border-radius:8px 8px 0 0;background:var(--edTab);color:#c9d0d6;padding:12px 16px;font:inherit;cursor:pointer;min-height:44px}
+.lv button b{display:block;font-size:19px;color:#fff}
+.lv button span{font-size:14px}
+.lv button[aria-selected=true]{background:var(--bg);color:var(--mute)}
+.lv button[aria-selected=true] b{color:var(--ink)}
+main.band{padding-block:22px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+aside{display:grid;gap:18px}
+.panel{background:var(--soft);border-radius:12px;padding:16px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:15px;min-height:36px}
+.chips input{accent-color:var(--acc);width:16px;height:16px}
+.grp{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.mini{display:flex;gap:8px;flex-wrap:wrap}
+.mini button{font-size:14px;padding:4px 10px;min-height:32px}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.score div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.score b{display:block;font-size:30px;line-height:1.1;color:var(--acc)}
+.score span{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.bars div{display:grid;grid-template-columns:62px minmax(0,1fr) 34px;gap:8px;align-items:center}
+.bars i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bars i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc)}
+.task{border-top:4px solid var(--acc);padding-top:14px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--mute);margin-bottom:6px}
+.tag{background:var(--acc);color:var(--accInk);border-radius:6px;padding:2px 10px;font-weight:700}
+.prompt{font-size:19px;margin:6px 0 14px;max-width:72ch}
+.prompt code,.ex code,.opt code{font-family:"Courier Prime","Courier New",monospace;font-weight:700;background:var(--soft);padding:0 4px;border-radius:4px}
+.ed{background:var(--ed);border-radius:10px;overflow:hidden;margin:0 0 16px}
+.ed .tab{background:var(--edTab);color:#fff;font-size:14px;padding:6px 14px;display:flex;justify-content:space-between;gap:10px}
+.ed pre{margin:0;padding:14px 16px;color:#d4d4d4;font:16px/1.5 "Courier Prime","Courier New",monospace;overflow-x:auto;tab-size:3}
+.ed + .ed{margin-top:-6px}
+.k{color:#68bed4;font-weight:700}.st{color:#bb96c0;font-weight:700}.ty{color:#499cd6}.cl{color:#3dc9b0}.m{color:#dcdcaa;font-style:italic}.pr{color:#dcdcaa;font-style:italic;font-weight:700}.s{color:#ce9178}.n{color:#b5cea8}.c{color:#6a9955;font-style:italic}.id{color:#9cdcfe}.pp{color:#fff;font-weight:700}
+.ed select,.ed input{font:inherit;font-weight:700;background:#33373b;color:#fff;border:1px solid #6b737a;border-radius:5px;padding:1px 4px;min-height:30px;vertical-align:baseline}
+.ed input{width:var(--w,8ch);font-size:16px}
+.ed select:focus,.ed input:focus{outline:2px solid #3dc9b0;outline-offset:1px}
+.ed .good{border-color:#5fd17e;box-shadow:0 0 0 2px #5fd17e}
+.ed .wrong{border-color:#ff7b72;box-shadow:0 0 0 2px #ff7b72}
+.lines{display:block}
+.lines button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0 6px;margin:0 -6px;border-radius:4px;cursor:pointer;white-space:pre;min-height:24px}
+.lines button:hover{background:#2f3439}
+.lines button.sel{background:#264f78}
+.lines button.good{background:#1f4d2c}.lines button.wrong{background:#5a1f1f}
+.lines button:focus-visible{outline:2px solid #3dc9b0}
+.opts{display:grid;gap:8px;margin-bottom:16px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--acc)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.opt pre{margin:0;font:16px/1.45 "Courier Prime","Courier New",monospace;font-weight:700;white-space:pre-wrap}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+textarea{width:100%;font:16px/1.5 "Courier Prime","Courier New",monospace;background:var(--ed);color:#e6e6e6;border:2px solid #3a4046;border-radius:10px;padding:12px 14px;tab-size:3;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.console{min-height:92px}
+.code{min-height:300px}
+.lbl{font-size:15px;color:var(--mute);margin:0 0 6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+button.b{font:inherit;font-weight:700;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;border:2px solid var(--acc);background:var(--bg);color:var(--acc)}
+button.b.p{background:var(--acc);color:var(--accInk)}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb{border-radius:10px;padding:12px 16px;margin:6px 0 14px;display:none}
+.fb.on{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border-left:5px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border-left:5px solid var(--bad)}
+.fb.info{background:var(--soft);border-left:5px solid var(--mute)}
+.fb ul{margin:6px 0 0;padding-left:0;list-style:none}
+.fb li{padding:2px 0}
+.fb li::before{content:"✔ ";color:var(--ok);font-weight:700}
+.fb li.x::before{content:"✘ ";color:var(--bad)}
+.uml{display:inline-block;border:2px solid var(--ink);background:var(--bg);font:16px/1.45 "Courier Prime","Courier New",monospace;margin:0 0 16px;min-width:240px}
+.uml div{padding:6px 12px;border-top:2px solid var(--ink)}
+.uml div:first-child{border-top:0;text-align:center;font-weight:700}
+.sol h3{font-size:17px;margin:10px 0 6px}
+.note{font-size:14px;color:var(--mute)}
+footer.band{padding-block:18px 28px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:600px){.prompt{font-size:18px}.ed pre{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.opt,.lines button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Java-Grundstrukturen üben</h1>
+  <p>Jede Aufgabe wird zufällig erzeugt. Wähle ein Level und die Themen, dann geht es los. Der Code ist so geschrieben wie in der Online-IDE.</p>
+  <div class="lv" role="tablist" id="lv">
+   <button role="tab" data-l="1" aria-selected="true"><b>Level 1</b><span>Anklicken und auswählen</span></button>
+   <button role="tab" data-l="2" aria-selected="false"><b>Level 2</b><span>Lücken ergänzen, Ausgaben bestimmen</span></button>
+   <button role="tab" data-l="3" aria-selected="false"><b>Level 3</b><span>Klassen, Methoden und Programme schreiben</span></button>
+  </div>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap grid">
+  <section class="task" id="task" aria-live="polite"></section>
+  <aside>
+   <div class="panel">
+    <h2>Themen</h2>
+    <div class="grp">Jahrgangsstufe 9</div>
+    <div class="chips" id="t9"></div>
+    <div class="grp">Jahrgangsstufe 10</div>
+    <div class="chips" id="t10"></div>
+    <div class="mini"><button class="b" id="all9">nur Jgst. 9</button><button class="b" id="allT">alle</button></div>
+   </div>
+   <div class="panel">
+    <h2>Dein Stand</h2>
+    <div class="score">
+     <div><b id="pts">0</b><span>Punkte</span></div>
+     <div><b id="str">0</b><span>richtig in Folge</span></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="note">Level 1 gibt 1 Punkt beim ersten Versuch, Level 2 gibt 2 und Level 3 gibt 3 Punkte, solange du die Lösung nicht vorher aufdeckst. Der Stand bleibt nur in diesem Browser gespeichert.</p>
+    <div class="mini"><button class="b" id="reset">Stand zurücksetzen</button></div>
+   </div>
+  </aside>
+ </div>
+</main>
+<footer class="band"><div class="wrap">Ausgaben mit <code>println(...)</code> wie in der Online-IDE. Level 3 prüft die wichtigsten Bestandteile deines Codes automatisch. Ob er wirklich läuft, testest du am besten zusätzlich in der Online-IDE.</div></footer>
+
+<script>
+{
+/* ---------- Hilfsfunktionen ---------- */
+const R=n=>Math.floor(Math.random()*n), P=a=>a[R(a.length)], RI=(a,b)=>a+R(b-a+1);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const q=s=>'"'+s+'"';
+
+/* ---------- Syntaxfarben wie in der Online-IDE ---------- */
+const KW=new Set(['new','this','return','true','false','null','private','public','static','super','extends','final']);
+const STW=new Set(['for','while','if','else','do','break','continue']);
+const TYW=new Set(['int','boolean','char','double','long','void','class','float']);
+function hl(code){
+ const re=/(\s+)|(\/\/.*)|("(?:[^"\\]|\\.)*")|([A-Za-zÄÖÜäöüß_$][\wÄÖÜäöüß$]*)|(\d+(?:\.\d+)?)|(.)/g;
+ let m,out='',prev='';
+ while((m=re.exec(code))){
+  const t=m[0];let c='';
+  if(m[2])c='c';else if(m[3])c='s';else if(m[5])c='n';
+  else if(m[4]){
+   const call=/^\s*\(/.test(code.slice(re.lastIndex));
+   if(KW.has(t))c='k';else if(STW.has(t))c='st';else if(TYW.has(t))c='ty';
+   else if(/^[A-ZÄÖÜ]/.test(t))c='cl';
+   else if(call)c=(t==='println'||t==='print')?'pr':'m';
+   else if(prev==='.')c='pp';else c='id';
+  }
+  if(!m[1])prev=t;
+  out+=c?`<span class="${c}">${esc(t)}</span>`:esc(t);
+ }
+ return out;
+}
+
+/* ---------- Kontexte ---------- */
+const CTX=[
+ {c:'Spieler',o:['spieler1','spieler2'],s:{n:'name',v:['Lena','Tom','Mia','Ben','Ali']},f:{n:'rueckennummer',v:[7,9,10,23,11]},d:{n:'groesse',v:['1.72','1.85','1.68']},b:'verletzt',k:{n:'tore',m:'toreHinzufuegen',p:'anzahl',g:'getTore',sub:null,u:'Tore',w:'die Anzahl der Tore'}},
+ {c:'Buch',o:['buch1','buch2'],s:{n:'titel',v:['Momo','Krabat','Emil','Heidi']},f:{n:'seitenzahl',v:[280,320,544,190]},d:{n:'preis',v:['12.99','9.5','14.0']},b:'ausgeliehen',k:{n:'gelesen',m:'lesen',p:'seiten',g:'getGelesen',sub:null,u:'Seiten',w:'die Anzahl der gelesenen Seiten'}},
+ {c:'Auto',o:['auto1','auto2'],s:{n:'marke',v:['VW','Opel','Ford','Skoda']},f:{n:'baujahr',v:[2015,2019,2022,2012]},d:{n:'tankinhalt',v:['35.5','50.0','42.0']},b:'motorAn',k:{n:'kilometerstand',m:'fahren',p:'km',g:'getKilometerstand',sub:null,u:'Kilometer',w:'den Kilometerstand'}},
+ {c:'Konto',o:['konto1','konto2'],s:{n:'inhaber',v:['Eva','Jonas','Lea','Can']},f:{n:'nummer',v:[1001,2034,4711,3150]},d:{n:'zinssatz',v:['1.5','2.0','0.75']},b:'gesperrt',k:{n:'kontostand',m:'einzahlen',p:'betrag',g:'getKontostand',sub:'abheben',u:'Euro',w:'den Kontostand'}},
+ {c:'Artikel',o:['artikel1','artikel2'],s:{n:'bezeichnung',v:['Stift','Heft','Lineal','Schere']},f:{n:'artikelnummer',v:[501,502,733,940]},d:{n:'preis',v:['1.99','2.49','0.89']},b:'reduziert',k:{n:'bestand',m:'einlagern',p:'anzahl',g:'getBestand',sub:'auslagern',u:'Stück',w:'den Bestand'}},
+ {c:'Hund',o:['hund1','hund2'],s:{n:'name',v:['Bello','Luna','Rex','Kira']},f:{n:'alter',v:[2,5,8,3]},d:{n:'gewicht',v:['12.5','30.0','8.2']},b:'hungrig',k:{n:'meter',m:'laufen',p:'strecke',g:'getMeter',sub:null,u:'Meter',w:'die gelaufenen Meter'}}
+];
+const REL=[
+ {o:'Mannschaft',on:'team1',os:'name',ov:'Team 1',r:'kapitaen',rc:'Spieler',set:'kapitaenSetzen',p:'spieler',rn:['spieler1','spieler2'],nm:['Lena','Tom','Mia'],none:'noch kein Kapitän',rl:'den Kapitän'},
+ {o:'Auto',on:'auto1',os:'marke',ov:'VW',r:'fahrer',rc:'Person',set:'fahrerSetzen',p:'person',rn:['person1','person2'],nm:['Eva','Jonas','Can'],none:'noch kein Fahrer',rl:'den Fahrer'},
+ {o:'Hund',on:'hund1',os:'name',ov:'Bello',r:'besitzer',rc:'Person',set:'besitzerSetzen',p:'person',rn:['person1','person2'],nm:['Lea','Ali','Ben'],none:'noch kein Besitzer',rl:'den Besitzer'},
+ {o:'Kurs',on:'kurs1',os:'fach',ov:'Informatik',r:'lehrkraft',rc:'Lehrkraft',set:'lehrkraftSetzen',p:'neueLehrkraft',rn:['lehrkraft1','lehrkraft2'],nm:['Frau Berg','Herr Yilmaz','Frau Wolf'],none:'noch keine Lehrkraft',rl:'die Lehrkraft'}
+];
+
+/* Klassen-Code erzeugen */
+function cls(x,o={}){
+ const k=x.k,pv=o.priv?'private ':'',L=[`class ${x.c} {`];
+ L.push(`   ${pv}String ${x.s.n};`,`   ${pv}int ${x.f.n};`,`   ${pv}int ${k.n};`);
+ if(o.d)L.push(`   ${pv}double ${x.d.n};`);
+ if(o.b)L.push(`   ${pv}boolean ${x.b};`);
+ if(o.ctor!==false){
+  L.push('',`   ${x.c}(String ${x.s.n}, int ${x.f.n}) {`,`      this.${x.s.n} = ${x.s.n};`,`      this.${x.f.n} = ${x.f.n};`,`      ${k.n} = 0;`);
+  if(o.b)L.push(`      ${x.b} = false;`);
+  L.push('   }');
+ }
+ if(o.add!==false)L.push('',`   void ${k.m}(int ${k.p}) {`,`      ${k.n} = ${k.n} + ${k.p};`,'   }');
+ if(o.sub)L.push('',`   void ${k.sub}(int ${k.p}) {`,`      if (${k.n} >= ${k.p}) {`,`         ${k.n} = ${k.n} - ${k.p};`,'      }','   }');
+ if(o.get!==false)L.push('',`   int ${k.g}() {`,`      return ${k.n};`,'   }');
+ if(o.set)L.push('',`   void set${cap(k.n)}(int wert) {`,`      ${k.n} = wert;`,'   }');
+ if(o.getS)L.push('',`   String get${cap(x.s.n)}() {`,`      return ${x.s.n};`,'   }');
+ L.push('}');return L.join('\n');
+}
+const newObj=(x,i,sv,fv)=>`${x.c} ${x.o[i]} = new ${x.c}(${q(sv)}, ${fv});`;
+function relCode(r,withInfo=true){
+ const A=`class ${r.rc} {\n   String name;\n\n   ${r.rc}(String name) {\n      this.name = name;\n   }\n\n   String getName() {\n      return name;\n   }\n}`;
+ let B=`class ${r.o} {\n   String ${r.os};\n   ${r.rc} ${r.r};\n\n   ${r.o}(String ${r.os}) {\n      this.${r.os} = ${r.os};\n      ${r.r} = null;\n   }\n\n   void ${r.set}(${r.rc} ${r.p}) {\n      ${r.r} = ${r.p};\n   }`;
+ if(withInfo)B+=`\n\n   void infoAusgeben() {\n      if (${r.r} != null) {\n         println(${r.os} + ": " + ${r.r}.getName());\n      } else {\n         println(${r.os} + ": ${r.none}");\n      }\n   }`;
+ return [A,B+'\n}'];
+}
+
+const INH=[
+ {s:'Tier',a:'name',g:'getName',nv:['Bello','Minka','Kira'],m:'lautGeben',r:'...',subs:[{c:'Hund',x:'rasse',t:'String',xv:'"Dackel"',r:'Wuff'},{c:'Katze',x:'alter',t:'int',xv:'3',r:'Miau'}]},
+ {s:'Fahrzeug',a:'marke',g:'getMarke',nv:['VW','Opel','Cube'],m:'antriebGeben',r:'unbekannt',subs:[{c:'Auto',x:'tueren',t:'int',xv:'5',r:'Motor'},{c:'Fahrrad',x:'gaenge',t:'int',xv:'21',r:'Muskelkraft'}]},
+ {s:'Person',a:'name',g:'getName',nv:['Eva','Jonas','Lea'],m:'rolleGeben',r:'Person',subs:[{c:'Schueler',x:'klasse',t:'String',xv:'"10a"',r:'Schüler'},{c:'Lehrkraft',x:'fach',t:'String',xv:'"Informatik"',r:'Lehrkraft'}]},
+ {s:'Medium',a:'titel',g:'getTitel',nv:['Momo','Krabat','Emil'],m:'artGeben',r:'Medium',subs:[{c:'Buch',x:'seiten',t:'int',xv:'280',r:'Buch'},{c:'Film',x:'dauer',t:'int',xv:'95',r:'Film'}]}
+];
+function inhCode(h,sb,ov){
+ const A=`class ${h.s} {\n   String ${h.a};\n\n   ${h.s}(String ${h.a}) {\n      this.${h.a} = ${h.a};\n   }\n\n   String ${h.g}() {\n      return ${h.a};\n   }\n\n   String ${h.m}() {\n      return "${h.r}";\n   }\n}`;
+ let B=`class ${sb.c} extends ${h.s} {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      super(${h.a});\n      this.${sb.x} = ${sb.x};\n   }`;
+ if(ov)B+=`\n\n   String ${h.m}() {\n      return "${sb.r}";\n   }`;
+ return [A,B+'\n}'];
+}
+
+/* ---------- Aufgaben-Bausteine ---------- */
+// code-Feld: Liste von {t:Titel, c:Code}
+const F=(t,c)=>({t,c});
+function mc(o){
+ const ok=String(o.ok),w=uniq(o.wrong.map(String)).filter(x=>x!==ok);
+ const opts=shuf([ok,...shuf(w).slice(0,o.n||3)]);
+ return {kind:'mc',p:o.p,files:o.files||[],uml:o.uml,opts,ok:opts.indexOf(ok),ex:o.ex,mono:o.mono!==false};
+}
+function outTask(o){return {kind:'out',p:o.p||'Gib die Ausgabe des Programms in der Konsole an.',files:o.files,ok:o.ok,ex:o.ex}}
+// Lücken: tpl enthält ⟦0⟧ ⟦1⟧ …; gaps: {opts?:[], ok:[...], w?:Breite}
+function gapTask(o){
+ const gaps=o.gaps.map(g=>g.opts?{...g,opts:g.keep?g.opts:shuf(uniq(g.opts.map(String)))}:g);
+ return {kind:'gap',p:o.p,files:o.files||[],uml:o.uml,tpl:o.tpl,tplT:o.tplT||'Hauptprogramm_1',gaps,ex:o.ex,sim:o.sim,sol:o.sol};
+}
+function writeTask(o){return {kind:'write',p:o.p,files:o.files||[],uml:o.uml,start:o.start||'',checks:o.checks,sol:o.sol,solT:o.solT,ex:o.ex}}
+const umlOf=(name,attrs,meth=[])=>({name,attrs,meth});
+
+/* ---------- Generatoren ---------- */
+const DT=[['die Anzahl der Schüler einer Klasse','int'],['der Preis eines Hefts in Euro, zum Beispiel 2,49','double'],['der Nachname einer Person','String'],['die Information, ob ein Fenster geöffnet ist','boolean'],['die Körpergröße in Metern','double'],['die Hausnummer','int'],['eine Telefonnummer wie 0821/123456','String'],['die Information, ob ein Spiel gewonnen wurde','boolean'],['die Anzahl der Tore in einem Spiel','int'],['die Temperatur mit einer Nachkommastelle','double'],['der Titel eines Buchs','String'],['das Baujahr eines Autos','int']];
+const LIT=[['42','int'],['3.5','double'],['"Hallo"','String'],['true','boolean'],['"7"','String'],['7.0','double'],['-12','int'],['false','boolean'],['"false"','String']];
+const TYPES=['int','double','String','boolean'];
+
+const G={
+/* ===== Variablen und Datentypen ===== */
+var:{name:'Variablen und Datentypen',j:9,
+ 1:[()=>{
+   if(R(2)){const [d,t]=P(DT);return mc({p:`Gib den passenden Datentyp für folgende Information an: ${d}.`,ok:t,wrong:TYPES,ex:`Ganze Zahlen speichert man in \`int\`, Kommazahlen in \`double\`, Texte in \`String\` und Wahrheitswerte (wahr/falsch) in \`boolean\`.`});}
+   const [l,t]=P(LIT);return mc({p:`Gib den Datentyp des Werts \`${l}\` an.`,ok:t,wrong:TYPES,ex:`Text in Anführungszeichen ist immer ein \`String\`, auch "7" oder "false". Eine Zahl mit Punkt ist ein \`double\`.`});
+  },()=>{
+   const a=RI(7,23),b=RI(2,5);
+   if(R(3)===0){const c=`int a = ${a};\nint b = ${b};\nprintln("Ergebnis: " + a + b);`;
+    return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok:`Ergebnis: ${a}${b}`,wrong:[`Ergebnis: ${a+b}`,`Ergebnis: a + b`,`Ergebnis: ${a}`],ex:'Steht links ein Text, wird von links nach rechts verkettet: Erst wird a an den Text gehängt, dann b. Mit Klammern `("Ergebnis: " + (a + b))` würde zuerst gerechnet.'});}
+   const op=P(['+','-','*','/','%']),v={'+':a+b,'-':a-b,'*':a*b,'/':Math.trunc(a/b),'%':a%b}[op];
+   const c=`int a = ${a};\nint b = ${b};\nprintln(a ${op} b);`;
+   const wr=[a+b,a-b,a*b,Math.trunc(a/b),a%b,v+1,v-1];if(op==='/'&&a%b)wr.push(String(Math.round(a/b*100)/100));
+   return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok:v,wrong:wr,ex:op==='/'?'Teilt man zwei `int`-Werte, ist auch das Ergebnis ein `int`: Die Nachkommastellen werden einfach abgeschnitten.':op==='%'?'Der Operator `%` liefert den Rest der ganzzahligen Division.':'Hier wird mit den beiden Werten ganz normal gerechnet.'});
+  }],
+ 2:[()=>{
+   let x=RI(2,9),y=RI(2,9);const L=[`int x = ${x};`,`int y = ${y};`];
+   const S=[['x = x + y;',()=>x=x+y],['y = y * 2;',()=>y=y*2],['x = x - 1;',()=>x=x-1],['y = x - y;',()=>y=x-y],['x = y + 3;',()=>x=y+3],['y = y + x;',()=>y=y+x]];
+   shuf(S).slice(0,3).forEach(([s,f])=>{L.push(s);f()});L.push('println(x);','println(y);');
+   return outTask({files:[F('Hauptprogramm_1',L.join('\n'))],ok:`${x}\n${y}`,ex:'Gehe Zeile für Zeile vor und notiere nach jeder Zuweisung die aktuellen Werte von x und y. Rechts vom = wird immer mit den alten Werten gerechnet.'});
+  },()=>{
+   const pool=shuf([['int','anzahl',String(RI(3,30))],['double','preis',P(['2.49','0.5','12.0'])],['String','name',q(P(['Eva','Tom','Mia']))],['boolean','fertig',P(['true','false'])],['double','groesse',P(['1.75','1.6'])],['String','ort',q(P(['Augsburg','Passau']))],['int','punkte',String(RI(0,60))]]).slice(0,4);
+   const tpl=pool.map((p,i)=>`⟦${i}⟧ ${p[1]} = ${p[2]};`).join('\n');
+   return gapTask({p:'Ergänze die fehlenden Datentypen, sodass jede Zeile eine passende Variable deklariert.',tpl,gaps:pool.map(p=>({ok:[p[0]],w:8})),ex:'Der Datentyp richtet sich nach dem Wert: ganze Zahl → `int`, Zahl mit Punkt → `double`, Text in Anführungszeichen → `String`, true/false → `boolean`.'});
+  }],
+ 3:[()=>{
+   const V=P([{a:'laenge',b:'breite',e:'flaeche',f:'*',t:'den Flächeninhalt eines Rechtecks',txt:'Flaeche: '},{a:'anzahl',b:'stueckpreis',e:'gesamtpreis',f:'*',t:'den Gesamtpreis',txt:'Gesamtpreis: ',bt:'double'},{a:'punkteTeil1',b:'punkteTeil2',e:'summe',f:'+',t:'die Gesamtpunktzahl',txt:'Summe: '}]);
+   const va=RI(3,12),vb=V.bt?P(['2.5','1.99','0.8']):RI(2,15),bt=V.bt||'int',et=V.bt||'int';
+   const sol=`${'int'} ${V.a} = ${va};\n${bt} ${V.b} = ${vb};\n${et} ${V.e} = ${V.a} ${V.f} ${V.b};\nprintln("${V.txt}" + ${V.e});`;
+   const alt=V.f==='*'?[`${V.a} * ${V.b}`,`${V.b} * ${V.a}`]:[`${V.a} + ${V.b}`,`${V.b} + ${V.a}`];
+   return writeTask({p:`Implementiere ein Hauptprogramm: Deklariere eine Variable \`${V.a}\` vom Typ int mit dem Wert ${va} und eine Variable \`${V.b}\` vom Typ ${bt} mit dem Wert ${vb}. Berechne ${V.t} in einer neuen Variable \`${V.e}\` und gib ihn mit dem Text "${V.txt}" davor aus.`,
+    checks:[{l:`Variable ${V.a} mit Wert ${va}`,r:[`int ${V.a} = ${va} ;`]},{l:`Variable ${V.b} mit Wert ${vb}`,r:[`${bt} ${V.b} = ${String(vb).replace('.','\\.')} ;`]},{l:`${V.e} wird mit dem passenden Datentyp deklariert und berechnet`,r:alt.map(a=>`${et} ${V.e} = ${a.replace(/\*/g,'\\*').replace(/\+/g,'\\+')} ;`)},{l:`Ausgabe mit Text und ${V.e}`,r:[`println \\( "${V.txt}" \\+ ${V.e} \\)`]}],
+    sol,ex:'Der Ergebnistyp muss die Werte aufnehmen können: int mal double ergibt einen double.',raw:true});
+  }]},
+
+/* ===== Bedingte Anweisung ===== */
+if:{name:'Bedingte Anweisung',j:9,
+ 1:[()=>{
+   if(R(2)){const g=P([20,25,30]),t=g+P([-2,-1,0,0,1,3]),op=P(['>','>=']),a=P(['Freibad','Eis essen','Radtour']),b=P(['Kino','Museum','Lesen']);
+    const c=`int temperatur = ${t};\nif (temperatur ${op} ${g}) {\n   println("${a}");\n} else {\n   println("${b}");\n}`;
+    const ok=(op==='>'?t>g:t>=g)?a:b;
+    return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok,wrong:[a,b,`${a}\n${b}`,'keine Ausgabe'],ex:`Die Bedingung \`${t} ${op} ${g}\` ist ${ok===a?'wahr':'falsch'}, also wird der ${ok===a?'if':'else'}-Zweig ausgeführt. Genau ein Zweig wird ausgeführt.`});}
+   const p=RI(15,70);const c=`int punkte = ${p};\nif (punkte >= 50) {\n   println("sehr gut");\n} else if (punkte >= 30) {\n   println("bestanden");\n} else {\n   println("nicht bestanden");\n}`;
+   const ok=p>=50?'sehr gut':p>=30?'bestanden':'nicht bestanden';
+   return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok,wrong:['sehr gut','bestanden','nicht bestanden','sehr gut\nbestanden'],ex:'Die Bedingungen werden von oben nach unten geprüft. Sobald eine wahr ist, wird nur dieser Zweig ausgeführt, der Rest wird übersprungen.'});
+  },()=>{
+   const D=shuf([['größer als 50 ist','>',50,'geschwindigkeit','zu schnell'],['mindestens 18 ist','>=',18,'alter','volljährig'],['kleiner als 0 ist','<',0,'temperatur','Frost'],['höchstens 3 ist','<=',3,'fehler','gut gemacht'],['genau 10 ist','==',10,'anzahl','voll'],['nicht 0 ist','!=',0,'rest','nicht teilbar']]).slice(0,2);
+   const tpl=D.map((d,i)=>`if (${d[3]} ⟦${i}⟧ ${d[2]}) {\n   println("${d[4]}");\n}`).join('\n');
+   return gapTask({p:'Wähle die Vergleichsoperatoren so, dass:\n'+D.map(d=>`„${d[4]}“ nur ausgegeben wird, wenn ${d[3]} ${d[0]}`).join(',\n')+'.',tpl,gaps:D.map(d=>({opts:['>','>=','<','<=','==','!=','='],ok:[d[1]]})),ex:'„mindestens“ heißt `>=`, „höchstens“ heißt `<=`. Gleichheit prüft man mit `==`, ein einzelnes `=` ist eine Zuweisung.'});
+  }],
+ 2:[()=>{
+   const v=P(['alter','punkte','note','tempo','preis']);
+   const K=P([['mindestens',n=>[`${v}>=${n}`,`${n}<=${v}`,`${v}>${n-1}`,`${n-1}<${v}`]],['größer als',n=>[`${v}>${n}`,`${n}<${v}`,`${v}>=${n+1}`,`${n+1}<=${v}`]],['kleiner als',n=>[`${v}<${n}`,`${n}>${v}`,`${v}<=${n-1}`]],['höchstens',n=>[`${v}<=${n}`,`${n}>=${v}`,`${v}<${n+1}`]],['zwischen',null]]);
+   let ok,desc;
+   if(K[1]){const n=RI(3,60);ok=K[1](n);desc=`${v} ${K[0]} ${n} ist`;}
+   else{const a=RI(1,20),b=a+RI(5,30);const A=[`${v}>=${a}`,`${a}<=${v}`],B=[`${v}<=${b}`,`${b}>=${v}`];ok=[];A.forEach(x=>B.forEach(y=>ok.push(`${x}&&${y}`,`${y}&&${x}`)));desc=`${v} zwischen ${a} und ${b} liegt (beide Grenzen gehören dazu)`;}
+   const tpl=`if (⟦0⟧) {\n   println("ja");\n} else {\n   println("nein");\n}`;
+   return gapTask({p:`Ergänze die Bedingung so, dass „ja“ genau dann ausgegeben wird, wenn ${desc}.`,tpl,gaps:[{ok,w:22}],ex:'Zwei Bedingungen, die beide gelten müssen, verbindet man mit `&&` (und). Für „oder“ schreibt man `||`.'});
+  },()=>{
+   const a=RI(1,12),b=RI(1,12);const c=`int a = ${a};\nint b = ${b};\nif (a > b) {\n   println("a ist größer");\n   a = a - b;\n} else if (a == b) {\n   println("gleich");\n} else {\n   println("b ist größer");\n   b = b - a;\n}\nprintln(a + " " + b);`;
+   let A=a,B=b,o;if(A>B){o='a ist größer';A=A-B}else if(A===B)o='gleich';else{o='b ist größer';B=B-A}
+   return outTask({files:[F('Hauptprogramm_1',c)],ok:`${o}\n${A} ${B}`,ex:'Nur ein Zweig wird ausgeführt. Die letzte Zeile steht außerhalb der Verzweigung und wird immer ausgeführt.'});
+  }],
+ 3:[()=>{
+   const x=P(CTX.filter(c=>c.k.sub)),k=x.k;
+   const sol=`   void ${k.sub}(int ${k.p}) {\n      if (${k.n} >= ${k.p}) {\n         ${k.n} = ${k.n} - ${k.p};\n      } else {\n         println("Nicht genug vorhanden");\n      }\n   }`;
+   const H=`void ${k.sub} \\( int (§) \\) \\{`;
+   return writeTask({p:`Implementiere in der Klasse \`${x.c}\` eine Methode \`${k.sub}\` ohne Rückgabewert mit einem int-Parameter. Den Parameternamen darfst du frei wählen. Ist ${k.n} mindestens so groß wie der übergebene Wert, wird dieser Wert von ${k.n} abgezogen. Andernfalls gibt die Methode „Nicht genug vorhanden“ aus.`,
+    files:[F(x.c,cls(x,{get:false}))],
+    checks:[{l:'Methodenkopf ohne Rückgabewert mit int-Parameter',r:[H]},{l:'Bedingung prüft, ob genug vorhanden ist',r:[`${H} if \\( (THIS)${k.n} >= \\1 \\)`,`${H} if \\( \\1 <= (THIS)${k.n} \\)`,`${H} if \\( !\\( (THIS)${k.n} < \\1 \\) \\)`]},{l:`der Parameter wird von ${k.n} abgezogen`,r:[`${H}[^]*(THIS)${k.n} = (THIS)${k.n} - \\1 ;`,`${H}[^]*(THIS)${k.n} -= \\1 ;`]},{l:'else-Zweig mit Ausgabe',r:[`else \\{ println \\( "Nicht genug vorhanden" \\) ;`]}],
+    sol,solT:x.c,ex:'',raw:true});
+  },()=>{
+   const n=RI(7,40);const sol=`int zahl = ${n};\nif (zahl % 2 == 0) {\n   println("gerade");\n} else {\n   println("ungerade");\n}`;
+   return writeTask({p:`Implementiere ein Hauptprogramm: Deklariere die Variable \`zahl\` mit dem Wert ${n}. Gib „gerade“ aus, wenn die Zahl gerade ist, und sonst „ungerade“. Tipp: \`zahl % 2\` liefert den Rest beim Teilen durch 2.`,
+    checks:[{l:`Variable zahl mit Wert ${n}`,r:[`int zahl = ${n} ;`]},{l:'Bedingung prüft den Rest beim Teilen durch 2',r:['if \\( zahl % 2 == 0 \\)','if \\( zahl % 2 != 0 \\)','if \\( zahl % 2 == 1 \\)','if \\( 0 == zahl % 2 \\)']},{l:'Ausgabe „gerade“',r:['println \\( "gerade" \\)']},{l:'else-Zweig mit Ausgabe „ungerade“',r:['else \\{ println \\( "ungerade" \\)','else \\{ println \\( "gerade" \\)']}],sol,raw:true});
+  }]},
+
+/* ===== Wiederholung ===== */
+loop:{name:'Wiederholung (Schleifen)',j:9,
+ 1:[()=>{
+   const a=RI(0,3),b=a+RI(3,7),op=P(['<','<=']),s=P([1,1,2]);
+   const seq=[];for(let i=a;op==='<'?i<b:i<=b;i+=s)seq.push(i);
+   const up=s===1?'i++':`i = i + ${s}`;const c=`for (int i = ${a}; i ${op} ${b}; ${up}) {\n   println(i);\n}`;
+   if(R(2))return mc({p:'Gib an, wie viele Zahlen das Programm ausgibt.',files:[F('Hauptprogramm_1',c)],ok:seq.length,wrong:[seq.length-1,seq.length+1,b-a+2,b],ex:`Ausgegeben werden ${seq.join(', ')}. Das sind ${seq.length} Zahlen.`});
+   return mc({p:'Gib an, welche Zahl das Programm als letzte ausgibt.',files:[F('Hauptprogramm_1',c)],ok:seq[seq.length-1],wrong:[seq[seq.length-1]+1,seq[seq.length-1]-1,b,b+s,b-1],ex:`Ausgegeben werden ${seq.join(', ')}. Die Schleife endet, sobald die Bedingung \`i ${op} ${b}\` falsch ist.`});
+  },()=>{
+   const n=RI(5,12);const tpl=`for (int i = ⟦0⟧; i ⟦1⟧ ⟦2⟧; i++) {\n   println(i);\n}`;
+   return gapTask({p:`Wähle die Teile des Schleifenkopfs so, dass das Programm die Zahlen von 1 bis ${n} ausgibt.`,tpl,gaps:[{opts:['0','1'],ok:['1']},{opts:['<','<=','>'],ok:[]},{opts:[n-1,n,n+1].map(String),ok:[]}],sim:{target:Array.from({length:n},(_,i)=>i+1)},sol:['1','<=',String(n)],ex:`Richtig sind zum Beispiel \`i = 1; i <= ${n}\` oder \`i = 1; i < ${n+1}\`.`});
+  },()=>{
+   let x=RI(1,5);const k=RI(2,4),g=x+k*RI(2,4)+RI(0,k-1),st=x;let z=0;while(x<g){x+=k;z++}
+   const c=`int x = ${st};\nint zaehler = 0;\nwhile (x < ${g}) {\n   x = x + ${k};\n   zaehler = zaehler + 1;\n}\nprintln(zaehler);`;
+   return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok:z,wrong:[z-1,z+1,z+2,x],ex:`x nimmt nacheinander die Werte ${(()=>{let a=[],y=st;while(y<g){y+=k;a.push(y)}return a.join(', ')})()} an. Der Schleifenrumpf läuft also ${z}-mal.`});
+  }],
+ 2:[()=>{
+   let x=RI(1,5);const k=RI(2,5),g=x+k*RI(2,5)+RI(0,k-1),st=x,ops=[];let s=0;while(x<g){s=s+x;x+=k;}
+   const c=`int x = ${st};\nint summe = 0;\nwhile (x < ${g}) {\n   summe = summe + x;\n   x = x + ${k};\n}\nprintln(summe);\nprintln(x);`;
+   return outTask({files:[F('Hauptprogramm_1',c)],ok:`${s}\n${x}`,ex:'Lege eine Tabelle mit den Spalten x und summe an und trage nach jedem Durchlauf die neuen Werte ein. Die Schleife endet, sobald x nicht mehr kleiner als die Grenze ist.'});
+  },()=>{
+   const V=P([()=>{const a=RI(1,4),s=RI(2,4),n=RI(4,6);return Array.from({length:n},(_,i)=>a+i*s)},()=>{const a=RI(8,20),s=RI(1,3),n=RI(4,6);return Array.from({length:n},(_,i)=>a-i*s)}])();
+   const tpl=`for (int i = ⟦0⟧; ⟦1⟧; ⟦2⟧) {\n   print(i + " ");\n}`;
+   const st=V[1]-V[0];const up=st===1?'i++':st===-1?'i--':st>0?`i = i + ${st}`:`i = i - ${-st}`;const last=V[V.length-1];
+   return gapTask({p:`Ergänze den Schleifenkopf so, dass das Programm genau diese Zahlen ausgibt: ${V.join(' ')}`,tpl,gaps:[{ok:[],w:6},{ok:[],w:12},{ok:[],w:12}],sim:{target:V},sol:[String(V[0]),st>0?`i <= ${last}`:`i >= ${last}`,up],ex:`Eine mögliche Lösung: \`for (int i = ${V[0]}; ${st>0?'i <= '+last:'i >= '+last}; ${up})\`. Es gibt mehrere richtige Möglichkeiten.`});
+  }],
+ 3:[()=>{
+   const n=RI(5,30);const sol=`int summe = 0;\nint i = 1;\nwhile (i <= ${n}) {\n   summe = summe + i;\n   i = i + 1;\n}\nprintln(summe);`;
+   return writeTask({p:`Implementiere ein Hauptprogramm, das mit einer while-Schleife die Summe der Zahlen von 1 bis ${n} berechnet und das Ergebnis ausgibt.`,
+    checks:[{l:'Variable für die Summe mit Startwert 0',r:['int § = 0 ;']},{l:'while-Schleife',r:['while \\(']},{l:`Schleife läuft bis ${n}`,r:[`<= ${n} \\)`,`< ${n+1} \\)`,`${n} >= §`]},{l:'Summe wird in der Schleife erhöht',r:['(§) = \\1 \\+ §','(§) \\+= §']},{l:'Zählvariable wird erhöht (sonst Endlosschleife)',r:['(§) = \\1 \\+ 1 ;','§ \\+\\+ ;','§ \\+= 1 ;']},{l:'Ausgabe des Ergebnisses',r:['println \\( § \\)','println \\( "[^"]*" \\+ § \\)']}],sol,raw:true});
+  },()=>{
+   const a=RI(2,10),s=P([2,3,5]),b=a+s*RI(4,8);const sol=`for (int i = ${a}; i <= ${b}; i = i + ${s}) {\n   println(i);\n}`;
+   return writeTask({p:`Implementiere ein Hauptprogramm, das mit einer for-Schleife die Zahlen ${a}, ${a+s}, ${a+2*s}, … bis ${b} untereinander ausgibt.`,
+    checks:[{l:'for-Schleife mit Startwert '+a,r:[`for \\( int § = ${a} ;`]},{l:'Bedingung endet bei '+b,r:[`<= ${b} ;`,`< ${b+1} ;`,`< ${b+s} ;`]},{l:`Schrittweite ${s}`,r:[`(§) = \\1 \\+ ${s} \\)`,`§ \\+= ${s} \\)`]},{l:'Ausgabe in der Schleife',r:['\\{ println \\( § \\) ;']}],sol,raw:true});
+  }]},
+
+/* ===== Klasse und Attribute ===== */
+klasse:{name:'Klasse und Attribute',j:9,
+ 1:[()=>{
+   const x=P(CTX),k=x.k,code=cls(x,{d:true}),L=code.split('\n');
+   const find=s=>L.findIndex(l=>l.trim().startsWith(s));
+   const Q=P([[`ein Attribut vom Datentyp double deklariert wird`,[find(`double ${x.d.n}`)]],['der Konstruktor beginnt',[find(`${x.c}(`)]],['eine Methode ohne Rückgabewert beginnt',[find(`void ${k.m}`)]],['eine Methode mit Rückgabewert beginnt',[find(`int ${k.g}`)]],['der Rückgabewert der Methode festgelegt wird',[find('return')]],[`das Attribut ${k.n} einen festen Startwert erhält`,[find(`${k.n} = 0`)]],['ein Attribut seinen Wert über einen Parameter des Konstruktors erhält',[find(`this.${x.s.n}`),find(`this.${x.f.n}`)]]]);
+   return {kind:'line',p:`Gib die Zeile an, in der ${Q[0]}. Klicke dazu auf die Zeile.`,file:F(x.c,code),ok:Q[1],ex:'Attribute stehen oben in der Klasse, danach kommt der Konstruktor mit dem Namen der Klasse und ohne Rückgabetyp. Methoden haben vor dem Namen einen Rückgabetyp oder `void`.'};
+  },()=>{
+   const x=P(CTX),k=x.k;const A=[[x.s.n,'String'],[x.f.n,'int'],[k.n,'int'],[x.d.n,'double'],[x.b,'boolean']];
+   const tpl=`class ${x.c} {\n`+A.map((a,i)=>`   ⟦${i}⟧ ${a[0]};`).join('\n')+'\n}';
+   return gapTask({p:'Wähle die Datentypen so, dass der Code zum Klassendiagramm passt.',uml:umlOf(x.c,A.map(a=>`${a[0]}: ${a[1]}`)),tpl,tplT:x.c,gaps:A.map(a=>({opts:TYPES,ok:[a[1]]})),ex:'Im Klassendiagramm steht der Datentyp hinter dem Doppelpunkt, im Java-Code steht er vor dem Attributnamen.'});
+  }],
+ 2:[()=>{
+   const x=P(CTX),k=x.k;const A=shuf([[x.s.n,'String'],[x.f.n,'int'],[x.d.n,'double'],[x.b,'boolean']]).slice(0,3);A.push([k.n,'int']);
+   const tpl=`class ⟦0⟧ {\n`+A.map((a,i)=>`   ⟦${i+1}⟧`).join('\n')+'\n}';
+   return gapTask({p:'Ergänze die Klasse so, dass sie zum Klassendiagramm passt. Schreibe jede Attributdeklaration vollständig mit Semikolon.',uml:umlOf(x.c,A.map(a=>`${a[0]}: ${a[1]}`)),tpl,tplT:x.c,gaps:[{ok:[x.c],w:12},...A.map(a=>({ok:[`${a[1]} ${a[0]};`],w:24}))],ex:'Eine Attributdeklaration besteht aus Datentyp, Name und Semikolon, zum Beispiel `int alter;`. Der Klassenname beginnt mit einem Großbuchstaben.'});
+  }],
+ 3:[()=>{
+   const x=P(CTX),k=x.k;const A=[[x.s.n,'String'],[x.f.n,'int'],[k.n,'int'],[x.d.n,'double'],[x.b,'boolean']];
+   const sol=`class ${x.c} {\n`+A.map(a=>`   ${a[1]} ${a[0]};`).join('\n')+'\n}';
+   return writeTask({p:`Implementiere die Klasse \`${x.c}\` mit allen Attributen aus dem Klassendiagramm. Einen Konstruktor und Methoden brauchst du noch nicht.`,uml:umlOf(x.c,A.map(a=>`${a[0]}: ${a[1]}`)),
+    checks:[{l:`Klassenkopf class ${x.c}`,r:[`class ${x.c} \\{`]},...A.map(a=>({l:`Attribut ${a[0]} vom Typ ${a[1]}`,r:[`(private )?${a[1]} ${a[0]} ;`]}))],sol,solT:x.c,raw:true});
+  }]},
+
+/* ===== Konstruktor ===== */
+konstr:{name:'Konstruktor',j:9,
+ 1:[()=>{
+   const x=P(CTX),sv=P(x.s.v),fv=P(x.f.v),o=x.o[0];
+   return mc({p:`Gib an, mit welcher Anweisung im Hauptprogramm ein Objekt \`${o}\` korrekt erzeugt wird (${x.s.n} „${sv}“, ${x.f.n} ${fv}).`,files:[F(x.c,cls(x,{add:false,get:false}))],
+    ok:newObj(x,0,sv,fv),wrong:[`${x.c} ${o} = new ${x.c}(${fv}, ${q(sv)});`,`${x.c} ${o} = ${x.c}(${q(sv)}, ${fv});`,`${x.c} ${o} = new ${x.c}(${sv}, ${fv});`,`${x.c} ${o} = new ${x.c}(${q(sv)});`,`${o} ${x.c} = new ${x.c}(${q(sv)}, ${fv});`],ex:'Nach `new` folgt der Klassenname. Die Werte in der Klammer müssen in Anzahl, Reihenfolge und Datentyp zu den Parametern des Konstruktors passen. Texte stehen in Anführungszeichen.'});
+  },()=>{
+   const x=P(CTX),k=x.k,sv=P(x.s.v),fv=P(x.f.v),o=x.o[0];
+   if(R(3)===0){let code=cls(x,{add:false,get:false}).replace(`this.${x.s.n} = ${x.s.n};`,`${x.s.n} = ${x.s.n};`);
+    return mc({p:'Gib die Ausgabe des Hauptprogramms an. Achte genau auf den Konstruktor.',files:[F(x.c,code),F('Hauptprogramm_1',`${newObj(x,0,sv,fv)}\nprintln(${o}.${x.s.n});`)],ok:'null',wrong:[sv,`${x.s.n}`,'0',fv],ex:`Ohne \`this.\` steht \`${x.s.n}\` auf beiden Seiten für den Parameter. Das Attribut behält seinen Standardwert \`null\`.`});}
+   const which=P(['s','f','k']);const ok=which==='s'?sv:which==='f'?fv:0;const a=which==='s'?x.s.n:which==='f'?x.f.n:k.n;
+   return mc({p:'Gib die Ausgabe des Hauptprogramms an.',files:[F(x.c,cls(x,{add:false,get:false})),F('Hauptprogramm_1',`${newObj(x,0,sv,fv)}\nprintln(${o}.${a});`)],ok,wrong:[sv,fv,0,'null',a],ex:'Der Konstruktor setzt die Startwerte: zwei Attribute bekommen ihre Werte aus den Parametern, eines startet fest bei 0.'});
+  }],
+ 2:[()=>{
+   const x=P(CTX),k=x.k;
+   const tpl=`class ${x.c} {\n   String ${x.s.n};\n   int ${x.f.n};\n   int ${k.n};\n\n   ⟦0⟧(String ${x.s.n}, int ${x.f.n}) {\n      this.${x.s.n} = ⟦1⟧;\n      ⟦2⟧ = ${x.f.n};\n      ⟦3⟧\n   }\n}`;
+   return gapTask({p:`Ergänze den Konstruktor: Die Attribute ${x.s.n} und ${x.f.n} erhalten ihre Werte über die Parameter, ${k.n} startet bei 0.`,tpl,tplT:x.c,gaps:[{ok:[x.c],w:12},{ok:[x.s.n],w:14},{ok:[`this.${x.f.n}`],w:18},{ok:[`${k.n} = 0;`,`this.${k.n} = 0;`],w:20}],ex:'Der Konstruktor heißt wie die Klasse. Haben Parameter und Attribut denselben Namen, meint `this.name` das Attribut und `name` den Parameter.'});
+  }],
+ 3:[()=>{
+   const x=P(CTX),k=x.k;const sol=`   ${x.c}(String ${x.s.n}, int ${x.f.n}) {\n      this.${x.s.n} = ${x.s.n};\n      this.${x.f.n} = ${x.f.n};\n      ${k.n} = 0;\n      ${x.b} = false;\n   }`;
+   const H=`${x.c} \\( String (§) , int (§) \\) \\{`;
+   return writeTask({p:`Implementiere für die Klasse \`${x.c}\` einen Konstruktor mit einem String-Parameter und einem int-Parameter. Die Parameternamen darfst du frei wählen. Der Konstruktor setzt damit ${x.s.n} und ${x.f.n}, außerdem startet ${k.n} bei 0 und ${x.b} bei false.`,
+    files:[F(x.c,`class ${x.c} {\n   String ${x.s.n};\n   int ${x.f.n};\n   int ${k.n};\n   boolean ${x.b};\n\n   // Konstruktor hier ergänzen\n}`)],
+    checks:[{l:'Konstruktorkopf: Name der Klasse, kein Rückgabetyp, zwei Parameter',r:[`[{;}] ${x.c} \\( String § , int § \\) \\{`,`^${x.c} \\( String § , int § \\) \\{`]},{l:`${x.s.n} wird aus dem String-Parameter gesetzt`,r:[`${H}[^]*this\\.${x.s.n} = \\1 ;`,`${H}[^]*[{;] ${x.s.n} = (?!${x.s.n}\\b)\\1 ;`]},{l:`${x.f.n} wird aus dem int-Parameter gesetzt`,r:[`${H}[^]*this\\.${x.f.n} = \\2 ;`,`${H}[^]*[{;] ${x.f.n} = (?!${x.f.n}\\b)\\2 ;`]},{l:`${k.n} startet bei 0`,r:[`(THIS)${k.n} = 0 ;`]},{l:`${x.b} startet bei false`,r:[`(THIS)${x.b} = false ;`]}],
+    sol,solT:x.c,raw:true});
+  }]},
+
+/* ===== Methoden ===== */
+methode:{name:'Methoden',j:9,
+ 1:[()=>{
+   const x=P(CTX),k=x.k;
+   if(R(2))return mc({p:`Gib den passenden Methodenkopf an: Die Methode \`${k.g}\` liefert ${k.w} zurück.`,ok:`int ${k.g}()`,wrong:[`void ${k.g}()`,`int ${k.g}(int ${k.n})`,`${k.g}()`,`String ${k.g}()`,`int ${k.g};`],ex:'Eine Methode mit Rückgabewert hat vor dem Namen den Datentyp des Ergebnisses. Ein Getter braucht keinen Parameter.'});
+   return mc({p:`Gib den passenden Methodenkopf an: Die Methode \`${k.m}\` erhöht ${k.w} um einen übergebenen Wert und gibt nichts zurück.`,ok:`void ${k.m}(int ${k.p})`,wrong:[`int ${k.m}(int ${k.p})`,`void ${k.m}()`,`void ${k.m}(${k.p})`,`${k.m}(int ${k.p})`,`void ${k.m}(int ${k.p});`],ex:'`void` heißt: kein Rückgabewert. Jeder Parameter braucht einen Datentyp und einen Namen.'});
+  },()=>{
+   const x=P(CTX),k=x.k;
+   const tpl=`   ⟦0⟧ ${k.g}() {\n      ⟦1⟧ ${k.n};\n   }\n\n   ⟦2⟧ ${k.m}(int ${k.p}) {\n      ${k.n} = ${k.n} ⟦3⟧ ${k.p};\n   }`;
+   return gapTask({p:`Wähle die fehlenden Teile: \`${k.g}\` liefert ${k.w}, \`${k.m}\` erhöht ${k.n} um ${k.p}.`,tpl,tplT:x.c,gaps:[{opts:['int','void','String','boolean'],ok:['int']},{opts:['return','println','void'],ok:['return']},{opts:['void','int','String'],ok:['void']},{opts:['+','-','='],ok:['+']}],ex:'Ein Getter gibt mit `return` einen Wert zurück und hat deshalb einen Rückgabetyp. Eine verändernde Methode hat meist den Typ `void`.'});
+  }],
+ 2:[()=>{
+   const x=P(CTX),k=x.k;
+   const tpl=`   ⟦0⟧ ${k.g}() {\n      ⟦1⟧\n   }\n\n   void ${k.m}(⟦2⟧) {\n      ⟦3⟧\n   }\n\n   boolean istNull() {\n      return ⟦4⟧;\n   }`;
+   return gapTask({p:`Ergänze die Methoden: \`${k.g}\` liefert ${k.w}. \`${k.m}\` hat einen int-Parameter und erhöht ${k.n} um diesen Wert. Den Namen des Parameters darfst du frei wählen. \`istNull\` liefert true, wenn ${k.n} gleich 0 ist.`,tpl,tplT:x.c,gaps:[{ok:['int'],w:8},{ok:[`return ${k.n};`,`return this.${k.n};`],w:22},{re:['int (§)'],bind:true,sol:`int ${k.p}`,w:14},{re:[`(THIS)${k.n} = (THIS)${k.n} \\+ @`,`(THIS)${k.n} \\+= @`,`(THIS)${k.n} = @ \\+ (THIS)${k.n}`],sol:`${k.n} = ${k.n} + ${k.p};`,w:30},{ok:[`${k.n} == 0`,`0 == ${k.n}`,`this.${k.n} == 0`],w:16}],ex:'Ein Vergleich wie `x == 0` ist selbst schon ein Wahrheitswert und kann direkt zurückgegeben werden.'});
+  }],
+ 3:[()=>{
+   const x=P(CTX),k=x.k;const sol=`   int ${k.g}() {\n      return ${k.n};\n   }\n\n   void ${k.m}(int ${k.p}) {\n      ${k.n} = ${k.n} + ${k.p};\n   }\n\n   void zuruecksetzen() {\n      ${k.n} = 0;\n   }`;
+   return writeTask({p:`Implementiere in der Klasse \`${x.c}\` drei Methoden:\n• \`${k.g}()\` liefert ${k.w}.\n• \`${k.m}\` hat einen int-Parameter und erhöht ${k.n} um diesen Wert. Den Parameternamen darfst du frei wählen.\n• \`zuruecksetzen()\` setzt ${k.n} wieder auf 0.`,
+    files:[F(x.c,cls(x,{add:false,get:false}).replace(/\n}$/,'\n\n   // Methoden hier ergänzen\n}'))],
+    checks:[{l:`Kopf von ${k.g} mit Rückgabetyp int`,r:[`int ${k.g} \\( \\) \\{`]},{l:`${k.g} gibt ${k.n} zurück`,r:[`return (THIS)${k.n} ;`]},{l:`Kopf von ${k.m} mit void und int-Parameter`,r:[`void ${k.m} \\( int § \\) \\{`]},{l:`${k.n} wird um den Parameter erhöht`,r:[`void ${k.m} \\( int (§) \\) \\{ (THIS)${k.n} (= (THIS)${k.n} \\+ \\1|\\+= \\1|= \\1 \\+ (THIS)${k.n}) ;`]},{l:'Kopf von zuruecksetzen mit void',r:['void zuruecksetzen \\( \\) \\{']},{l:`${k.n} wird auf 0 gesetzt`,r:[`zuruecksetzen \\( \\) \\{ (THIS)${k.n} = 0 ;`]}],
+    sol,solT:x.c,raw:true});
+  }]},
+
+/* ===== Objekte und Methodenaufrufe ===== */
+objekt:{name:'Objekte und Hauptprogramm',j:9,
+ 1:[()=>{
+   const x=P(CTX),k=x.k,[o1,o2]=x.o;const a=RI(1,9),b=RI(1,9),c=RI(1,9);
+   const t=R(2);const code=`${newObj(x,0,x.s.v[0],x.f.v[0])}\n${newObj(x,1,x.s.v[1],x.f.v[1])}\n\n${o1}.${k.m}(${a});\n${o2}.${k.m}(${b});\n${o1}.${k.m}(${c});\n\nprintln(${t?o1:o2}.${k.g}());`;
+   const ok=t?a+c:b;
+   return mc({p:'Gib die Ausgabe des Hauptprogramms an.',files:[F(x.c,cls(x)),F('Hauptprogramm_1',code)],ok,wrong:[a+b+c,a+c,b,c,a+b],ex:'Jedes Objekt hat seine eigenen Attributwerte. Ein Methodenaufruf verändert nur das Objekt vor dem Punkt.'});
+  },()=>{
+   const x=P(CTX),k=x.k,o=x.o[0],n=RI(2,9);
+   return mc({p:`Gib an, welche Anweisung die Methode \`${k.m}\` für das Objekt \`${o}\` mit dem Wert ${n} korrekt aufruft.`,files:[F(x.c,cls(x))],ok:`${o}.${k.m}(${n});`,wrong:[`${k.m}(${o}, ${n});`,`${x.c}.${k.m}(${n});`,`${o}.${k.m};`,`${o} = ${k.m}(${n});`,`${k.m}.${o}(${n});`],ex:'Methoden ruft man mit der Punktnotation auf: zuerst das Objekt, dann ein Punkt, dann die Methode mit den Werten in Klammern.'});
+  }],
+ 2:[()=>{
+   const x=P(CTX),k=x.k,[o1,o2]=x.o;const a=RI(2,9),b=RI(2,9),c=RI(2,9),d=RI(1,5);
+   const code=`${newObj(x,0,x.s.v[0],x.f.v[0])}\n${newObj(x,1,x.s.v[1],x.f.v[1])}\n${x.c} merker = ${o1};\n\n${o1}.${k.m}(${a});\nmerker.${k.m}(${b});\n${o2}.${k.m}(${c});\nmerker = ${o2};\nmerker.${k.m}(${d});\n\nprintln(${o1}.${k.g}());\nprintln(${o2}.${k.g}());`;
+   return outTask({files:[F(x.c,cls(x)),F('Hauptprogramm_1',code)],ok:`${a+b}\n${c+d}`,ex:`\`merker\` ist kein neues Objekt, sondern nur ein weiterer Verweis. Zuerst zeigt er auf ${o1}, später auf ${o2}. Änderungen über \`merker\` wirken also auf das Objekt, auf das er gerade zeigt.`});
+  },()=>{
+   const x=P(CTX),k=x.k,o=x.o[0],sv=P(x.s.v),fv=P(x.f.v),n=RI(2,9);
+   const tpl=`⟦0⟧\n⟦1⟧\n⟦2⟧`;
+   return gapTask({p:`Ergänze das Hauptprogramm: Erzeuge ein Objekt \`${o}\` (${x.s.n} „${sv}“, ${x.f.n} ${fv}), rufe dann \`${k.m}\` mit dem Wert ${n} auf und gib anschließend ${k.w} mit \`${k.g}\` aus.`,files:[F(x.c,cls(x))],tpl,
+    gaps:[{ok:[newObj(x,0,sv,fv)],w:44},{ok:[`${o}.${k.m}(${n});`],w:30},{ok:[`println(${o}.${k.g}());`],w:30}],ex:'Erzeugen: `Klasse name = new Klasse(...);`. Aufrufen: `name.methode(...);`. Ausgeben: `println(name.getter());`.'});
+  },()=>{
+   const x=P(CTX),k=x.k,[o1,o2]=x.o,a=RI(2,9),b=RI(2,9),G1=`${o1}.${k.g}()`,G2=`${o2}.${k.g}()`,GN=`get${cap(x.s.n)}`;
+   const tpl=`${newObj(x,0,x.s.v[0],x.f.v[0])}\n${newObj(x,1,x.s.v[1],x.f.v[1])}\n${o1}.${k.m}(${a});\n${o2}.${k.m}(${b});\n\nif (⟦0⟧) {\n   ⟦1⟧\n} else {\n   println(${o2}.${GN}());\n}`;
+   return gapTask({p:`Ergänze das Hauptprogramm so, dass ${x.s.n} des Objekts ausgegeben wird, das mehr ${k.u} hat. Vergleiche dazu die Rückgabewerte von \`${k.g}()\` der beiden Objekte. Bei Gleichstand ist egal, welches ausgegeben wird.`,files:[F(x.c,cls(x,{getS:true}))],tpl,
+    gaps:[{ok:[`${G1} > ${G2}`,`${G2} < ${G1}`,`${G1} >= ${G2}`,`${G2} <= ${G1}`],w:34},{ok:[`println(${o1}.${GN}());`],w:30}],ex:'Getter-Aufrufe liefern Werte, die man direkt vergleichen kann. In den Zweigen wird jeweils die Methode des passenden Objekts aufgerufen.'});
+  },()=>{
+   const x=P(CTX),k=x.k,o=x.o[0],sv=P(x.s.v),fv=P(x.f.v),n=RI(3,6),w=RI(2,9);
+   const tpl=`${newObj(x,0,sv,fv)}\n\nfor (int i = 0; i < ⟦0⟧; i++) {\n   ⟦1⟧\n}\n⟦2⟧`;
+   return gapTask({p:`Ergänze das Hauptprogramm: Die Schleife ruft ${n}-mal \`${k.m}\` mit dem Wert ${w} für \`${o}\` auf. Danach wird ${k.w} mit \`${k.g}\` ausgegeben.`,files:[F(x.c,cls(x))],tpl,
+    gaps:[{ok:[String(n)],w:6},{ok:[`${o}.${k.m}(${w});`],w:26},{ok:[`println(${o}.${k.g}());`],w:28}],ex:`Der Schleifenrumpf wird für i = 0 bis ${n-1} ausgeführt, also ${n}-mal. Am Ende hat ${o} ${n*w} ${k.u}.`});
+  }],
+ 3:[()=>{
+   const x=P(CTX),k=x.k,[o1,o2]=x.o,s1=x.s.v[0],s2=x.s.v[1],f1=x.f.v[0],f2=x.f.v[1],a=RI(2,9),b=RI(2,9);
+   const sol=`${newObj(x,0,s1,f1)}\n${newObj(x,1,s2,f2)}\n\n${o1}.${k.m}(${a});\n${o2}.${k.m}(${b});\n\nprintln(${o1}.${k.g}());\nprintln(${o2}.${k.g}());`;
+   return writeTask({p:`Implementiere das Hauptprogramm: Erzeuge zwei Objekte \`${o1}\` (${q(s1)}, ${f1}) und \`${o2}\` (${q(s2)}, ${f2}). Erhöhe bei ${o1} mit \`${k.m}\` um ${a} und bei ${o2} um ${b}. Gib danach für beide Objekte ${k.w} aus.`,files:[F(x.c,cls(x))],
+    checks:[{l:`${o1} wird erzeugt`,r:[`${x.c} ${o1} = new ${x.c} \\( "${s1}" , ${f1} \\) ;`]},{l:`${o2} wird erzeugt`,r:[`${x.c} ${o2} = new ${x.c} \\( "${s2}" , ${f2} \\) ;`]},{l:`${k.m} bei ${o1} mit ${a}`,r:[`${o1}\\.${k.m} \\( ${a} \\) ;`]},{l:`${k.m} bei ${o2} mit ${b}`,r:[`${o2}\\.${k.m} \\( ${b} \\) ;`]},{l:`Ausgabe für ${o1}`,r:[`println \\( [^;]*${o1}\\.${k.g} \\( \\)`]},{l:`Ausgabe für ${o2}`,r:[`println \\( [^;]*${o2}\\.${k.g} \\( \\)`]}],sol,raw:true});
+  },()=>{
+   const x=P(CTX),k=x.k,[o1,o2]=x.o,s1=x.s.v[0],s2=x.s.v[1],f1=x.f.v[0],f2=x.f.v[1],a=RI(2,9),b=RI(2,9),GN=`get${cap(x.s.n)}`;
+   const sol=`${newObj(x,0,s1,f1)}\n${newObj(x,1,s2,f2)}\n${o1}.${k.m}(${a});\n${o2}.${k.m}(${b});\n\nif (${o1}.${k.g}() > ${o2}.${k.g}()) {\n   println(${o1}.${GN}());\n} else if (${o1}.${k.g}() < ${o2}.${k.g}()) {\n   println(${o2}.${GN}());\n} else {\n   println("gleich");\n}`;
+   const cmp=`(${o1}\\.${k.g} \\( \\) [<>] ${o2}\\.${k.g} \\( \\)|${o2}\\.${k.g} \\( \\) [<>] ${o1}\\.${k.g} \\( \\))`;
+   return writeTask({p:`Implementiere ein Hauptprogramm:\n• Erzeuge \`${o1}\` (${q(s1)}, ${f1}) und \`${o2}\` (${q(s2)}, ${f2}).\n• Erhöhe bei ${o1} mit \`${k.m}\` um ${a} und bei ${o2} um ${b}.\n• Gib mit einer Verzweigung ${x.s.n} des Objekts aus, das mehr ${k.u} hat. Bei Gleichstand gibst du „gleich“ aus.`,files:[F(x.c,cls(x,{getS:true}))],
+    checks:[{l:`${o1} wird erzeugt`,r:[`${x.c} ${o1} = new ${x.c} \\( "${s1}" , ${f1} \\) ;`]},{l:`${o2} wird erzeugt`,r:[`${x.c} ${o2} = new ${x.c} \\( "${s2}" , ${f2} \\) ;`]},{l:'beide Methodenaufrufe',r:[`${o1}\\.${k.m} \\( ${a} \\) ;[^]*${o2}\\.${k.m} \\( ${b} \\) ;`,`${o2}\\.${k.m} \\( ${b} \\) ;[^]*${o1}\\.${k.m} \\( ${a} \\) ;`]},{l:'Vergleich der Getter-Rückgabewerte in einer Bedingung',r:[`if \\( ${cmp} \\)`]},{l:'Gleichstand wird behandelt',r:[`"gleich"`]},{l:`Ausgabe über ${GN}()`,r:[`println \\( ${o1}\\.${GN} \\( \\) \\)[^]*println \\( ${o2}\\.${GN} \\( \\) \\)`,`println \\( ${o2}\\.${GN} \\( \\) \\)[^]*println \\( ${o1}\\.${GN} \\( \\) \\)`]}],sol,raw:true});
+  },()=>{
+   const x=P(CTX),k=x.k,o=x.o[0],sv=P(x.s.v),fv=P(x.f.v),n=RI(3,8),w=RI(2,9);
+   const sol=`${newObj(x,0,sv,fv)}\n\nfor (int i = 0; i < ${n}; i++) {\n   ${o}.${k.m}(${w});\n   println(${o}.${k.g}());\n}`;
+   return writeTask({p:`Implementiere ein Hauptprogramm: Erzeuge \`${o}\` (${q(sv)}, ${fv}). Rufe dann in einer for-Schleife ${n}-mal \`${k.m}\` mit dem Wert ${w} auf und gib nach jedem Aufruf ${k.w} aus. Den Namen der Zählvariable darfst du frei wählen.`,files:[F(x.c,cls(x))],
+    checks:[{l:`${o} wird erzeugt`,r:[`${x.c} ${o} = new ${x.c} \\( "${sv}" , ${fv} \\) ;`]},{l:`for-Schleife mit ${n} Durchläufen`,r:[`for \\( int (§) = 0 ; \\1 < ${n} ;`,`for \\( int (§) = 1 ; \\1 <= ${n} ;`,`for \\( int (§) = 0 ; \\1 <= ${n-1} ;`]},{l:`${k.m}(${w}) im Schleifenrumpf`,r:[`\\) \\{[^}]*${o}\\.${k.m} \\( ${w} \\) ;`]},{l:'Ausgabe im Schleifenrumpf',r:[`\\{[^}]*println \\( [^;]*${o}\\.${k.g} \\( \\) \\) ;[^}]*\\}`]}],sol,raw:true});
+  }]},
+
+/* ===== Datenkapselung ===== */
+kapsel:{name:'Datenkapselung',j:10,
+ 1:[()=>{
+   const x=P(CTX),k=x.k,o=x.o[0],n=RI(2,9);
+   const bad=P([`${o}.${k.n} = ${RI(10,50)};`,`println(${o}.${k.n});`,`${o}.${x.s.n} = "${P(x.s.v)}";`,`${o}.${k.n} = ${o}.${k.n} + 1;`]);
+   const good=shuf([`${o}.${k.m}(${n});`,`println(${o}.${k.g}());`,`${o}.set${cap(k.n)}(${RI(0,20)});`]);
+   const pos=RI(1,3);const main=[newObj(x,0,P(x.s.v),P(x.f.v)),...good];main.splice(pos,0,bad);
+   return {kind:'line',p:'Gib die Zeile des Hauptprogramms an, die einen Fehler verursacht. Klicke dazu auf die Zeile.',files:[F(x.c,cls(x,{priv:true,set:true}))],file:F('Hauptprogramm_1',main.join('\n')),ok:[pos],ex:'Auf `private` Attribute kann man von außerhalb der Klasse nicht direkt zugreifen, weder lesend noch schreibend. Dafür gibt es Getter und Setter.'};
+  },()=>{
+   const x=P(CTX),k=x.k;
+   const tpl=`class ${x.c} {\n   ⟦0⟧ String ${x.s.n};\n   ⟦1⟧ int ${k.n};\n\n   ⟦2⟧ ${k.g}() {\n      return ${k.n};\n   }\n\n   void set${cap(k.n)}(⟦3⟧) {\n      ${k.n} = ⟦4⟧;\n   }\n}`;
+   return gapTask({p:`Wähle die fehlenden Teile so, dass die Attribute gekapselt sind und ${k.n} über einen Getter und einen Setter erreichbar ist.`,tpl,tplT:x.c,gaps:[{opts:['private','public','void'],ok:['private']},{opts:['private','public','void'],ok:['private']},{opts:['int','void','private'],ok:['int']},{opts:['int wert','wert','int'],ok:['int wert']},{opts:['wert',k.n,'0'],ok:['wert']}],ex:'Attribute werden mit `private` geschützt. Der Getter liefert den Wert zurück, der Setter übernimmt einen neuen Wert als Parameter.'});
+  }],
+ 2:[()=>{
+   const x=P(CTX),k=x.k,S=`set${cap(k.n)}`;
+   const tpl=`class ${x.c} {\n   ⟦0⟧\n\n   int ${k.g}() {\n      ⟦1⟧\n   }\n\n   ⟦2⟧ {\n      if (wert >= 0) {\n         ⟦3⟧\n      }\n   }\n}`;
+   return gapTask({p:`Ergänze die Klasse: Das Attribut ${k.n} (int) ist privat. Der Getter liefert es zurück. Der Setter \`${S}\` übernimmt den int-Parameter \`wert\` und übernimmt ihn nur, wenn er nicht negativ ist.`,tpl,tplT:x.c,gaps:[{ok:[`private int ${k.n};`],w:26},{ok:[`return ${k.n};`,`return this.${k.n};`],w:22},{ok:[`void ${S}(int wert)`],w:28},{ok:[`${k.n} = wert;`,`this.${k.n} = wert;`],w:20}],ex:'Der Setter kann prüfen, ob ein Wert sinnvoll ist, bevor er ihn übernimmt. Genau das ist der Vorteil der Kapselung.'});
+  }],
+ 3:[()=>{
+   const x=P(CTX),k=x.k,S=`set${cap(k.n)}`;
+   const sol=`class ${x.c} {\n   private String ${x.s.n};\n   private int ${k.n};\n\n   ${x.c}(String ${x.s.n}) {\n      this.${x.s.n} = ${x.s.n};\n      ${k.n} = 0;\n   }\n\n   String get${cap(x.s.n)}() {\n      return ${x.s.n};\n   }\n\n   int ${k.g}() {\n      return ${k.n};\n   }\n\n   void ${S}(int wert) {\n      if (wert >= 0) {\n         ${k.n} = wert;\n      }\n   }\n}`;
+   return writeTask({p:`Implementiere die Klasse \`${x.c}\` mit Datenkapselung:\n• private Attribute ${x.s.n} (String) und ${k.n} (int)\n• ein Konstruktor mit dem Parameter ${x.s.n}; ${k.n} startet bei 0\n• Getter für beide Attribute\n• ein Setter \`${S}\` mit einem int-Parameter, der nur Werte ab 0 übernimmt\nDie Parameternamen darfst du frei wählen.`,
+    checks:[{l:'Klassenkopf',r:[`class ${x.c} \\{`]},{l:`${x.s.n} ist private`,r:[`private String ${x.s.n} ;`]},{l:`${k.n} ist private`,r:[`private int ${k.n} ;`]},{l:'Konstruktor mit String-Parameter',r:[`${x.c} \\( String § \\) \\{`]},{l:`Getter für ${x.s.n}`,r:[`String get${cap(x.s.n)} \\( \\) \\{ return (THIS)${x.s.n} ;`]},{l:`Getter für ${k.n}`,r:[`int ${k.g} \\( \\) \\{ return (THIS)${k.n} ;`]},{l:'Setter-Kopf mit int-Parameter',r:[`void ${S} \\( int § \\) \\{`]},{l:'Setter übernimmt den Parameter nur, wenn er mindestens 0 ist',r:[`void ${S} \\( int (§) \\) \\{ if \\( (\\1 >= 0|\\1 > -1|0 <= \\1) \\) \\{ (THIS)${k.n} = \\1 ;`]}],sol,solT:x.c,raw:true});
+  },()=>{
+   const x=P(CTX),k=x.k,S=`set${cap(k.n)}`,o=x.o[0],sv=P(x.s.v),a=RI(5,40),b=RI(2,9);
+   const cl=`class ${x.c} {\n   private String ${x.s.n};\n   private int ${k.n};\n\n   ${x.c}(String ${x.s.n}) {\n      this.${x.s.n} = ${x.s.n};\n      ${k.n} = 0;\n   }\n\n   String get${cap(x.s.n)}() {\n      return ${x.s.n};\n   }\n\n   int ${k.g}() {\n      return ${k.n};\n   }\n\n   void ${S}(int wert) {\n      if (wert >= 0) {\n         ${k.n} = wert;\n      }\n   }\n}`;
+   const sol=`${x.c} ${o} = new ${x.c}("${sv}");\n${o}.${S}(${a});\n${o}.${S}(${o}.${k.g}() + ${b});\nprintln(${o}.get${cap(x.s.n)}() + ": " + ${o}.${k.g}());`;
+   return writeTask({p:`Implementiere ein Hauptprogramm, das nur über Getter und Setter mit dem Objekt arbeitet:\n• Erzeuge ein Objekt \`${o}\` mit ${x.s.n} „${sv}“.\n• Setze ${k.n} mit dem Setter auf ${a}.\n• Erhöhe ${k.n} danach um ${b}. Nutze dazu den Getter und den Setter.\n• Gib ${x.s.n} und ${k.n} in der Form „${sv}: ${a+b}“ aus.`,files:[F(x.c,cl)],
+    checks:[{l:`${o} wird erzeugt`,r:[`${x.c} ${o} = new ${x.c} \\( "${sv}" \\) ;`]},{l:`Setter mit ${a}`,r:[`${o}\\.${S} \\( ${a} \\) ;`]},{l:`Erhöhen um ${b} über Getter und Setter`,r:[`${o}\\.${S} \\( ${o}\\.${k.g} \\( \\) \\+ ${b} \\) ;`,`${o}\\.${S} \\( ${b} \\+ ${o}\\.${k.g} \\( \\) \\) ;`,`int (§) = ${o}\\.${k.g} \\( \\) \\+ ${b} ;[^]*${o}\\.${S} \\( \\1 \\) ;`,`int (§) = ${o}\\.${k.g} \\( \\) ;[^]*${o}\\.${S} \\( \\1 \\+ ${b} \\) ;`]},{l:'kein direkter Zugriff auf private Attribute',r:[`^(?![^]*${o}\\.(${x.s.n}|${k.n})\\b)`]},{l:'Ausgabe mit Getter',r:[`println \\( ${o}\\.get${cap(x.s.n)} \\( \\) \\+ ": " \\+ ${o}\\.${k.g} \\( \\) \\)`]}],sol,raw:true});
+  }]},
+
+/* ===== Arrays ===== */
+array:{name:'Arrays',j:10,
+ 1:[()=>{
+   const nm=P(['zahlen','punkte','werte','temperaturen']),n=RI(4,6),A=Array.from({length:n},()=>RI(1,30)),def=`int[] ${nm} = {${A.join(', ')}};`;
+   const V=R(4);
+   if(V===0){const i=RI(1,n-2);return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`${def}\nprintln(${nm}[${i}]);`)],ok:A[i],wrong:[A[i-1],A[i+1],i,A[0]],ex:'Die Zählung der Indizes beginnt bei 0. Der Index 1 ist also das zweite Element.'});}
+   if(V===1)return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`${def}\nprintln(${nm}.length);`)],ok:n,wrong:[n-1,n+1,A[n-1]],ex:'`length` liefert die Anzahl der Elemente. Der letzte Index ist deshalb immer `length - 1`.'});
+   if(V===2)return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`${def}\nprintln(${nm}[${nm}.length - 1]);`)],ok:A[n-1],wrong:[A[n-2],n-1,A[0],'Fehler: Index außerhalb des Arrays'],ex:'`length - 1` ist der Index des letzten Elements.'});
+   return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`${def}\nprintln(${nm}[${n}]);`)],ok:'Fehler: Index außerhalb des Arrays',wrong:[A[n-1],A[0],0],ex:`Das Array hat ${n} Elemente mit den Indizes 0 bis ${n-1}. Der Index ${n} existiert nicht.`});
+  },()=>{
+   const n=RI(4,6),A=Array.from({length:n},()=>RI(1,20)),g=RI(6,14);
+   if(R(2)){const s=A.reduce((a,b)=>a+b,0);return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`int[] werte = {${A.join(', ')}};\nint summe = 0;\nfor (int i = 0; i < werte.length; i++) {\n   summe = summe + werte[i];\n}\nprintln(summe);`)],ok:s,wrong:[s-A[n-1],s-A[0],s+n,n],ex:'Die Schleife durchläuft alle Indizes von 0 bis length - 1 und addiert jedes Element.'});}
+   const c=A.filter(v=>v>g).length;return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`int[] werte = {${A.join(', ')}};\nint anzahl = 0;\nfor (int i = 0; i < werte.length; i++) {\n   if (werte[i] > ${g}) {\n      anzahl = anzahl + 1;\n   }\n}\nprintln(anzahl);`)],ok:c,wrong:[c+1,c-1,A.filter(v=>v>=g).length+(A.includes(g)?0:1),n-c],ex:`Gezählt werden nur Elemente, die echt größer als ${g} sind.`});
+  }],
+ 2:[()=>{
+   const n=RI(5,7),A=Array.from({length:n},()=>RI(1,40));let m=A[0],mi=0;for(let i=1;i<n;i++)if(A[i]>m){m=A[i];mi=i}
+   return outTask({files:[F('Hauptprogramm_1',`int[] werte = {${A.join(', ')}};\nint max = werte[0];\nint stelle = 0;\nfor (int i = 1; i < werte.length; i++) {\n   if (werte[i] > max) {\n      max = werte[i];\n      stelle = i;\n   }\n}\nprintln(max);\nprintln(stelle);`)],ok:`${m}\n${mi}`,ex:'Die Variable max merkt sich den bisher größten Wert, stelle dessen Index. Bei gleich großen Werten bleibt die erste Stelle, weil mit > verglichen wird.'});
+  },()=>{
+   const nm=P(['punkte','werte','zahlen']),A=Array.from({length:RI(4,6)},()=>RI(1,20));
+   const cnt=R(2);const tpl=cnt?`int[] ${nm} = {${A.join(', ')}};\nint anzahl = 0;\nfor (int i = 0; i < ⟦0⟧; i++) {\n   if (⟦1⟧ > 10) {\n      anzahl = anzahl + 1;\n   }\n}\nprintln(anzahl);`:`int[] ${nm} = {${A.join(', ')}};\nint summe = 0;\nfor (int i = 0; i < ⟦0⟧; i++) {\n   summe = ⟦1⟧;\n}\nprintln(summe);`;
+   return gapTask({p:cnt?`Ergänze das Programm so, dass es zählt, wie viele Elemente von \`${nm}\` größer als 10 sind. Nutze für die Grenze die Länge des Arrays.`:`Ergänze das Programm so, dass es die Summe aller Elemente von \`${nm}\` berechnet. Nutze für die Grenze die Länge des Arrays.`,tpl,
+    gaps:[{ok:[`${nm}.length`],w:16},{ok:cnt?[`${nm}[i]`]:[`summe + ${nm}[i]`,`${nm}[i] + summe`],w:cnt?12:22}],ex:`\`${nm}.length\` passt sich automatisch an, wenn sich das Array ändert. Mit \`${nm}[i]\` greift man in der Schleife auf das aktuelle Element zu.`});
+  }],
+ 3:[()=>{
+   const A=Array.from({length:RI(5,7)},()=>RI(1,40)),V=P(['summe','min','durchschnitt']);
+   const head=`int[] werte = {${A.join(', ')}};`;
+   if(V==='summe')return writeTask({p:'Implementiere ein Hauptprogramm, das mit einer for-Schleife die Summe aller Elemente des Arrays berechnet und ausgibt. Verwende `werte.length`.',start:head+'\n',sol:`${head}\nint summe = 0;\nfor (int i = 0; i < werte.length; i++) {\n   summe = summe + werte[i];\n}\nprintln(summe);`,
+    checks:[{l:'Summenvariable mit Startwert 0',r:['int § = 0 ;']},{l:'for-Schleife über alle Indizes',r:['for \\( int (§) = 0 ; \\1 < werte\\.length ;','for \\( int (§) = 0 ; \\1 <= werte\\.length - 1 ;']},{l:'Element wird addiert',r:['(§) = \\1 \\+ werte \\[ § \\] ;','§ \\+= werte \\[ § \\] ;']},{l:'Ausgabe',r:['println \\( [^;]*§ \\)']}],raw:true});
+   if(V==='min')return writeTask({p:'Implementiere ein Hauptprogramm, das den kleinsten Wert des Arrays ermittelt und ausgibt. Verwende eine for-Schleife und `werte.length`.',start:head+'\n',sol:`${head}\nint min = werte[0];\nfor (int i = 1; i < werte.length; i++) {\n   if (werte[i] < min) {\n      min = werte[i];\n   }\n}\nprintln(min);`,
+    checks:[{l:'Startwert ist das erste Element',r:['int § = werte \\[ 0 \\] ;']},{l:'for-Schleife bis werte.length',r:['for \\( int § = [01] ; § < werte\\.length ;']},{l:'Vergleich mit dem bisherigen Minimum',r:['if \\( werte \\[ § \\] < § \\)','if \\( § > werte \\[ § \\] \\)']},{l:'neues Minimum wird gespeichert',r:['§ = werte \\[ § \\] ;']},{l:'Ausgabe',r:['println \\( [^;]*§ \\)']}],raw:true});
+   return writeTask({p:'Implementiere ein Hauptprogramm, das den Durchschnitt der Elemente als Kommazahl ausgibt. Berechne zuerst die Summe mit einer for-Schleife und teile dann durch `werte.length`. Achte auf den Datentyp.',start:head+'\n',sol:`${head}\nint summe = 0;\nfor (int i = 0; i < werte.length; i++) {\n   summe = summe + werte[i];\n}\ndouble durchschnitt = (double) summe / werte.length;\nprintln(durchschnitt);`,
+    checks:[{l:'Summe in einer for-Schleife',r:['for \\( int § = 0 ; § < werte\\.length ;']},{l:'Element wird addiert',r:['(§) = \\1 \\+ werte \\[ § \\] ;','§ \\+= werte \\[ § \\] ;']},{l:'Ergebnis als double',r:['double § = ']},{l:'Teilen durch werte.length ohne Ganzzahl-Division',r:['\\( double \\) § / werte\\.length','§ / \\( double \\) werte\\.length','§ \\* 1\\.0 / werte\\.length','1\\.0 \\* § / werte\\.length','double § = [^;]*;[^]*§ / werte\\.length']},{l:'Ausgabe',r:['println \\(']}],raw:true,ex:'Teilt man zwei int-Werte, wird abgeschnitten. Deshalb muss mindestens ein Wert ein double sein, zum Beispiel über `(double) summe` oder eine double-Variable für die Summe.'});
+  }]},
+
+/* ===== Objektbeziehungen ===== */
+bezieh:{name:'Objektbeziehungen',j:10,
+ 1:[()=>{
+   const r=P(REL),[A,B]=relCode(r),[n1,n2]=shuf(r.nm),[p1,p2]=r.rn;const V=R(3);
+   let L=[`${r.rc} ${p1} = new ${r.rc}("${n1}");`,`${r.rc} ${p2} = new ${r.rc}("${n2}");`,`${r.o} ${r.on} = new ${r.o}("${r.ov}");`,''],ok;
+   if(V===0){L.push(`${r.on}.infoAusgeben();`);ok=`${r.ov}: ${r.none}`;}
+   else if(V===1){L.push(`${r.on}.${r.set}(${p1});`,`${r.on}.infoAusgeben();`);ok=`${r.ov}: ${n1}`;}
+   else{L.push(`${r.on}.${r.set}(${p1});`,`${r.on}.${r.set}(${p2});`,`${r.on}.infoAusgeben();`);ok=`${r.ov}: ${n2}`;}
+   return mc({p:'Gib die Ausgabe des Hauptprogramms an.',files:[F(r.rc,A),F(r.o,B),F('Hauptprogramm_1',L.join('\n'))],ok,wrong:[`${r.ov}: ${n1}`,`${r.ov}: ${n2}`,`${r.ov}: ${r.none}`,`${r.ov}: ${p1}`,'Fehler: NullPointerException'],ex:`Das Attribut ${r.r} speichert einen Verweis auf ein ${r.rc}-Objekt. Solange nichts gesetzt ist, ist es \`null\`. Ein zweiter Aufruf von ${r.set} ersetzt den Verweis.`});
+  },()=>{
+   const r=P(REL);
+   const tpl=`class ${r.o} {\n   String ${r.os};\n   ⟦0⟧ ${r.r};\n\n   void ${r.set}(⟦1⟧) {\n      ${r.r} = ${r.p};\n   }\n}\n\n// im Hauptprogramm:\n${r.rc} ${r.rn[0]} = new ${r.rc}("${r.nm[0]}");\n${r.o} ${r.on} = new ${r.o}("${r.ov}");\n${r.on}.${r.set}(⟦2⟧);`;
+   return gapTask({p:`Wähle die fehlenden Teile so, dass ein ${r.o}-Objekt ${r.rl} als ${r.rc}-Objekt kennt.`,tpl,tplT:r.o,gaps:[{opts:[r.rc,'String','int'],ok:[r.rc]},{opts:[`${r.rc} ${r.p}`,`String ${r.p}`,r.p],ok:[`${r.rc} ${r.p}`]},{opts:[r.rn[0],`"${r.nm[0]}"`,r.rc],ok:[r.rn[0]]}],ex:`Das Attribut hat als Datentyp die Klasse ${r.rc}. Übergeben wird das Objekt selbst, also die Variable ${r.rn[0]}, nicht der Name als Text.`});
+  }],
+ 2:[()=>{
+   const r=P(REL);
+   const tpl=`class ${r.o} {\n   String ${r.os};\n   ⟦0⟧\n\n   void ${r.set}(${r.rc} ${r.p}) {\n      ⟦1⟧\n   }\n\n   String ${r.r}NameGeben() {\n      if (⟦2⟧) {\n         return ${r.r}.getName();\n      }\n      return "${r.none}";\n   }\n}`;
+   return gapTask({p:`Ergänze die Klasse ${r.o}: Sie hat ein Attribut \`${r.r}\` vom Typ ${r.rc}. Die Methode \`${r.set}\` speichert den Parameter. \`${r.r}NameGeben\` darf getName() nur aufrufen, wenn ${r.r} gesetzt ist.`,files:[F(r.rc,relCode(r)[0])],tpl,tplT:r.o,gaps:[{ok:[`${r.rc} ${r.r};`,`private ${r.rc} ${r.r};`],w:24},{ok:[`${r.r} = ${r.p};`,`this.${r.r} = ${r.p};`],w:24},{ok:[`${r.r} != null`,`null != ${r.r}`,`this.${r.r} != null`],w:18}],ex:'Bevor man über einen Verweis eine Methode aufruft, prüft man mit `!= null`, ob er überhaupt auf ein Objekt zeigt. Sonst gibt es eine NullPointerException.'});
+  }],
+ 3:[()=>{
+   const r=P(REL),[A]=relCode(r);
+   const sol=`class ${r.o} {\n   String ${r.os};\n   ${r.rc} ${r.r};\n\n   ${r.o}(String ${r.os}) {\n      this.${r.os} = ${r.os};\n      ${r.r} = null;\n   }\n\n   void ${r.set}(${r.rc} ${r.p}) {\n      ${r.r} = ${r.p};\n   }\n\n   void infoAusgeben() {\n      if (${r.r} != null) {\n         println(${r.os} + ": " + ${r.r}.getName());\n      } else {\n         println(${r.os} + ": ${r.none}");\n      }\n   }\n}`;
+   return writeTask({p:`Implementiere die Klasse \`${r.o}\`:\n• Attribute ${r.os} (String) und ${r.r} (${r.rc})\n• ein Konstruktor mit dem Parameter ${r.os}; ${r.r} ist zu Beginn null\n• \`${r.set}\` mit einem Parameter vom Typ ${r.rc} speichert ${r.rl}\n• \`infoAusgeben()\` gibt ${r.os} und den Namen von ${r.r} aus, oder „${r.none}“, wenn noch niemand gesetzt ist\nDie Parameternamen darfst du frei wählen.`,files:[F(r.rc,A)],
+    checks:[{l:'Klassenkopf',r:[`class ${r.o} \\{`]},{l:`Attribut ${r.r} vom Typ ${r.rc}`,r:[`(private )?${r.rc} ${r.r} ;`]},{l:'Konstruktor mit String-Parameter',r:[`${r.o} \\( String § \\) \\{`]},{l:`${r.set} mit Parameter vom Typ ${r.rc}`,r:[`void ${r.set} \\( ${r.rc} (§) \\) \\{ (THIS)${r.r} = \\1 ;`]},{l:'infoAusgeben prüft auf null',r:[`if \\( (THIS)${r.r} != null \\)`,`if \\( (THIS)${r.r} == null \\)`]},{l:'Name über getName() abfragen',r:[`${r.r}\\.getName \\( \\)`]}],sol,solT:r.o,raw:true});
+  },()=>{
+   const r=P(REL),[A,B]=relCode(r),[n1,n2]=shuf(r.nm),[p1,p2]=r.rn;
+   const sol=`${r.rc} ${p1} = new ${r.rc}("${n1}");\n${r.rc} ${p2} = new ${r.rc}("${n2}");\n${r.o} ${r.on} = new ${r.o}("${r.ov}");\n\n${r.on}.infoAusgeben();\n${r.on}.${r.set}(${p1});\n${r.on}.infoAusgeben();\n${r.on}.${r.set}(${p2});\n${r.on}.infoAusgeben();`;
+   return writeTask({p:`Implementiere ein Hauptprogramm:\n• Erzeuge zwei ${r.rc}-Objekte \`${p1}\` („${n1}“) und \`${p2}\` („${n2}“) sowie ein ${r.o}-Objekt \`${r.on}\` („${r.ov}“).\n• Rufe \`infoAusgeben()\` auf, bevor ${r.rl} gesetzt ist.\n• Setze dann ${p1} als ${r.r} und rufe \`infoAusgeben()\` erneut auf.\n• Ersetze ${p1} anschließend durch ${p2} und rufe \`infoAusgeben()\` ein drittes Mal auf.`,files:[F(r.rc,A),F(r.o,B)],
+    checks:[{l:`${p1} wird erzeugt`,r:[`${r.rc} ${p1} = new ${r.rc} \\( "${n1}" \\) ;`]},{l:`${p2} wird erzeugt`,r:[`${r.rc} ${p2} = new ${r.rc} \\( "${n2}" \\) ;`]},{l:`${r.on} wird erzeugt`,r:[`${r.o} ${r.on} = new ${r.o} \\( "${r.ov}" \\) ;`]},{l:'infoAusgeben vor dem Setzen',r:[`${r.on}\\.infoAusgeben \\( \\) ;[^]*${r.on}\\.${r.set} \\( ${p1} \\)`]},{l:`${p1} wird als ${r.r} gesetzt, danach Ausgabe`,r:[`${r.on}\\.${r.set} \\( ${p1} \\) ;[^]*${r.on}\\.infoAusgeben \\( \\) ;[^]*${r.on}\\.${r.set} \\( ${p2} \\)`]},{l:`${p2} ersetzt ${p1}, danach Ausgabe`,r:[`${r.on}\\.${r.set} \\( ${p2} \\) ;[^]*${r.on}\\.infoAusgeben \\( \\) ;`]}],sol,raw:true});
+  }]},
+
+/* ===== Vererbung ===== */
+erbe:{name:'Vererbung',j:10,
+ 1:[()=>{
+   const h=P(INH),[s1]=shuf(h.subs);
+   return mc({p:`Gib den korrekten Klassenkopf an: Die Klasse \`${s1.c}\` erbt von der Klasse \`${h.s}\`.`,ok:`class ${s1.c} extends ${h.s} {`,wrong:[`class ${h.s} extends ${s1.c} {`,`class ${s1.c} implements ${h.s} {`,`class ${s1.c}(${h.s}) {`,`class ${s1.c} extends new ${h.s} {`,`${h.s} class ${s1.c} {`],ex:'Nach dem Namen der Unterklasse folgt `extends` und dann der Name der Oberklasse.'});
+  },()=>{
+   const h=P(INH),sb=P(h.subs),[A,B]=inhCode(h,sb,true),L=B.split('\n');
+   const find=s=>L.findIndex(l=>l.trim().startsWith(s));
+   const Q=P([['festgelegt wird, von welcher Klasse geerbt wird',[0]],['der Konstruktor der Oberklasse aufgerufen wird',[find('super(')]],['eine geerbte Methode überschrieben wird',[find(`String ${h.m}`)]],[`das neue Attribut ${sb.x} deklariert wird`,[find(`${sb.t} ${sb.x};`)]]]);
+   return {kind:'line',p:`Gib die Zeile der Klasse ${sb.c} an, in der ${Q[0]}. Klicke dazu auf die Zeile.`,files:[F(h.s,A)],file:F(sb.c,B),ok:Q[1],ex:'`extends` legt die Oberklasse fest. `super(...)` ruft deren Konstruktor auf und muss die erste Anweisung im Konstruktor sein. Eine Methode mit gleichem Kopf wie in der Oberklasse überschreibt diese.'};
+  },()=>{
+   const h=P(INH),[sa,sb]=shuf(h.subs),[A,B]=inhCode(h,sa,true),[,C]=inhCode(h,sb,false),nv=P(h.nv),o=P([['b',sa],['c',sb],['a',null]]),Q=P(['m','g']);
+   const ov=o[1]?o[1].c.toLowerCase()+'1':h.s.toLowerCase()+'1',cl=o[1]?o[1].c:h.s,args=o[1]?`"${nv}", ${o[1].xv}`:`"${nv}"`;
+   const ok=Q==='g'?nv:(o[1]===sa?sa.r:h.r);
+   return mc({p:`Gib die Ausgabe des Hauptprogramms an. Achte darauf, welche Klasse die Methode überschreibt.`,files:[F(h.s,A),F(sa.c,B),F(sb.c,C),F('Hauptprogramm_1',`${cl} ${ov} = new ${cl}(${args});\nprintln(${ov}.${Q==='g'?h.g:h.m}());`)],ok,wrong:[h.r,sa.r,sb.r,nv,'Fehler: Methode nicht vorhanden'],ex:`${sa.c} überschreibt \`${h.m}\`, ${sb.c} nicht. Ein ${sb.c}-Objekt verwendet deshalb die geerbte Methode aus ${h.s}. \`${h.g}\` wird von allen Unterklassen geerbt.`});
+  },()=>{
+   const h=P(INH),sb=P(h.subs);
+   const tpl=`class ${sb.c} ⟦0⟧ ${h.s} {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      ⟦1⟧(${h.a});\n      this.${sb.x} = ${sb.x};\n   }\n\n   ⟦2⟧ ${h.m}() {\n      return "${sb.r}";\n   }\n}`;
+   return gapTask({p:`Wähle die fehlenden Teile so, dass ${sb.c} von ${h.s} erbt, den Konstruktor der Oberklasse nutzt und \`${h.m}\` überschreibt.`,files:[F(h.s,inhCode(h,sb,true)[0])],tpl,tplT:sb.c,gaps:[{opts:['extends','implements','new'],ok:['extends']},{opts:['super','this',h.s],ok:['super']},{opts:['String','void','int'],ok:['String']}],ex:'Zum Überschreiben muss der Methodenkopf genau wie in der Oberklasse lauten, also auch denselben Rückgabetyp haben.'});
+  }],
+ 2:[()=>{
+   const h=P(INH),[sa,sb]=shuf(h.subs),[A,B]=inhCode(h,sa,true),[,C]=inhCode(h,sb,false),[n1,n2,n3]=shuf(h.nv),o0=h.s.toLowerCase()+'1',o1=sa.c.toLowerCase()+'1',o2=sb.c.toLowerCase()+'1';
+   const code=`${h.s} ${o0} = new ${h.s}("${n1}");\n${sa.c} ${o1} = new ${sa.c}("${n2}", ${sa.xv});\n${sb.c} ${o2} = new ${sb.c}("${n3}", ${sb.xv});\n\nprintln(${o0}.${h.m}());\nprintln(${o1}.${h.m}());\nprintln(${o2}.${h.m}());\nprintln(${o2}.${h.g}() + " " + ${o1}.${sa.x});`;
+   return outTask({files:[F(h.s,A),F(sa.c,B),F(sb.c,C),F('Hauptprogramm_1',code)],ok:`${h.r}\n${sa.r}\n${h.r}\n${n3} ${sa.xv.replace(/"/g,'')}`,ex:`${sa.c} überschreibt \`${h.m}\`, ${sb.c} erbt die Methode unverändert. Das Attribut ${h.a} und der Getter \`${h.g}\` stammen aus ${h.s} und stehen in jeder Unterklasse zur Verfügung.`});
+  },()=>{
+   const h=P(INH),sb=P(h.subs);
+   const tpl=`⟦0⟧ {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      ⟦1⟧\n      this.${sb.x} = ${sb.x};\n   }\n\n   ⟦2⟧ {\n      ⟦3⟧\n   }\n}`;
+   return gapTask({p:`Ergänze die Klasse ${sb.c}: Sie erbt von ${h.s}. Der Konstruktor übergibt ${h.a} an den Konstruktor der Oberklasse. Die Methode \`${h.m}\` wird so überschrieben, dass sie „${sb.r}“ zurückgibt.`,files:[F(h.s,inhCode(h,sb,true)[0])],tpl,tplT:sb.c,
+    gaps:[{ok:[`class ${sb.c} extends ${h.s}`],w:30},{ok:[`super(${h.a});`],w:18},{ok:[`String ${h.m}()`],w:22},{ok:[`return "${sb.r}";`],w:22}],ex:'Der Aufruf `super(...)` steht als erste Anweisung im Konstruktor der Unterklasse. Geerbte Attribute werden nicht noch einmal deklariert.'});
+  }],
+ 3:[()=>{
+   const h=P(INH),sb=P(h.subs),[A]=inhCode(h,sb,true);
+   const H=`${sb.c} \\( String (§) , ${sb.t} (§) \\) \\{`;
+   const sol=`class ${sb.c} extends ${h.s} {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      super(${h.a});\n      this.${sb.x} = ${sb.x};\n   }\n\n   String ${h.m}() {\n      return "${sb.r}";\n   }\n}`;
+   return writeTask({p:`Implementiere die Klasse \`${sb.c}\` als Unterklasse von \`${h.s}\`:\n• zusätzliches Attribut ${sb.x} (${sb.t})\n• ein Konstruktor mit einem String-Parameter für ${h.a} und einem ${sb.t}-Parameter für ${sb.x}; ${h.a} wird an den Konstruktor der Oberklasse weitergegeben\n• \`${h.m}()\` wird so überschrieben, dass „${sb.r}“ zurückgegeben wird\nDie Parameternamen darfst du frei wählen.`,files:[F(h.s,A)],
+    checks:[{l:`Klassenkopf mit extends ${h.s}`,r:[`class ${sb.c} extends ${h.s} \\{`]},{l:`Attribut ${sb.x} vom Typ ${sb.t}`,r:[`(private )?${sb.t} ${sb.x} ;`]},{l:`${h.a} wird nicht erneut deklariert (es wird geerbt)`,r:[`^(?![^]*String ${h.a} ;)`]},{l:'Konstruktorkopf mit zwei Parametern',r:[H]},{l:'erste Anweisung ist super(...) mit dem String-Parameter',r:[`${H} super \\( \\1 \\) ;`]},{l:`${sb.x} wird aus dem Parameter gesetzt`,r:[`${H}[^]*this\\.${sb.x} = \\2 ;`,`${H}[^]*[{;] ${sb.x} = (?!${sb.x}\\b)\\2 ;`]},{l:`${h.m} wird überschrieben`,r:[`String ${h.m} \\( \\) \\{ return "${sb.r}" ;`]}],sol,solT:sb.c,raw:true});
+  },()=>{
+   const h=P(INH),[sa,sb]=shuf(h.subs),[A,B]=inhCode(h,sa,true),[,C]=inhCode(h,sb,false),[n1,n2]=shuf(h.nv),o1=sa.c.toLowerCase()+'1',o2=sb.c.toLowerCase()+'1';
+   const sol=`${sa.c} ${o1} = new ${sa.c}("${n1}", ${sa.xv});\n${sb.c} ${o2} = new ${sb.c}("${n2}", ${sb.xv});\n\nprintln(${o1}.${h.g}() + ": " + ${o1}.${h.m}());\nprintln(${o2}.${h.g}() + ": " + ${o2}.${h.m}());`;
+   return writeTask({p:`Implementiere ein Hauptprogramm:\n• Erzeuge ein ${sa.c}-Objekt \`${o1}\` (${h.a} „${n1}“, ${sa.x} ${sa.xv.replace(/"/g,'')}) und ein ${sb.c}-Objekt \`${o2}\` (${h.a} „${n2}“, ${sb.x} ${sb.xv.replace(/"/g,'')}).\n• Gib für beide Objekte in je einer Zeile ${h.a} und das Ergebnis von \`${h.m}()\` aus, zum Beispiel „${n1}: ${sa.r}“.\nNutze dazu die geerbte Methode \`${h.g}()\`.`,files:[F(h.s,A),F(sa.c,B),F(sb.c,C)],
+    checks:[{l:`${o1} wird erzeugt`,r:[`${sa.c} ${o1} = new ${sa.c} \\( "${n1}" , ${sa.xv} \\) ;`]},{l:`${o2} wird erzeugt`,r:[`${sb.c} ${o2} = new ${sb.c} \\( "${n2}" , ${sb.xv} \\) ;`]},{l:`Ausgabe für ${o1} mit ${h.g}() und ${h.m}()`,r:[`println \\( ${o1}\\.${h.g} \\( \\) \\+ ": " \\+ ${o1}\\.${h.m} \\( \\) \\)`]},{l:`Ausgabe für ${o2} mit ${h.g}() und ${h.m}()`,r:[`println \\( ${o2}\\.${h.g} \\( \\) \\+ ": " \\+ ${o2}\\.${h.m} \\( \\) \\)`]}],sol,raw:true,ex:`Bei ${o2} wird die geerbte Methode aus ${h.s} verwendet, weil ${sb.c} sie nicht überschreibt.`});
+  }]}
+};
+const TOP=Object.keys(G);
+
+/* ---------- Regex-Prüfung für Level 3 ---------- */
+function normCode(s){return s.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').trim()}
+function toRe(t){
+ // t ist bereits Regex-Quelltext; " " → optionaler Leerraum, § → Bezeichner, (THIS) → optionales this.
+ return new RegExp(t.replace(/\(THIS\)/g,'(?:this\\s*\\.\\s*)?').replace(/§/g,'[A-Za-z_][\\w]*').replace(/ /g,'\\s*').replace(/\\s\*\\s\*/g,'\\s*'));
+}
+function braces(s){let d=0;for(const ch of s.replace(/"(?:[^"\\]|\\.)*"/g,'""')){if(ch==='{'||ch==='(')d++;if(ch==='}'||ch===')')d--;if(d<0)return false}return d===0}
+
+/* ---------- Schleifen-Simulation für Lücken ---------- */
+function simFor(start,cond,upd){
+ const N=s=>s.replace(/\s+/g,'');start=N(start);cond=N(cond);upd=N(upd);
+ if(!/^-?\d+$/.test(start))return null;
+ let m=cond.match(/^i(<=|>=|<|>|!=)(-?\d+)$/);if(!m)return null;const [_,op,lim]=m;const L=+lim;
+ let st;if(upd==='i++'||upd==='++i')st=1;else if(upd==='i--'||upd==='--i')st=-1;
+ else if((m=upd.match(/^i\+=(\d+)$/))||(m=upd.match(/^i=i\+(\d+)$/)))st=+m[1];
+ else if((m=upd.match(/^i-=(\d+)$/))||(m=upd.match(/^i=i-(\d+)$/)))st=-m[1];else return null;
+ const f={'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'!=':(a,b)=>a!==b}[op];
+ const out=[];for(let i=+start;f(i,L);i+=st){out.push(i);if(out.length>60)break}return out;
+}
+
+/* ---------- Zustand ---------- */
+const KEY='javaUeben.v1';
+let S={level:1,topics:TOP.filter(t=>G[t].j===9),pts:0,streak:0,solved:{1:0,2:0,3:0},tries:{1:0,2:0,3:0}};
+let T=null,UI={vals:[],tried:false,shown:false,done:false,sel:-1};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.topics)S={...S,...s,topics:s.topics.filter(t=>G[t])}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+function newTask(){
+ const ts=S.topics.length?S.topics:TOP;const t=P(ts);const fns=G[t][S.level];
+ T=P(fns)();T.topic=t;T.level=S.level;UI={vals:[],tried:false,shown:false,done:false,sel:-1};render();
+}
+
+/* ---------- Darstellung ---------- */
+function edBox(f,inner){return `<div class="ed"><div class="tab"><span>${esc(f.t)}</span></div><pre>${inner??hl(f.c)}</pre></div>`}
+function umlBox(u){return `<div class="uml"><div>${esc(u.name)}</div><div>${u.attrs.map(esc).join('<br>')}</div>${u.meth.length?`<div>${u.meth.map(esc).join('<br>')}</div>`:''}</div>`}
+function promptHtml(p){return p.split('\n').map(md).join('<br>')}
+function render(){
+ const t=T,box=$('task');
+ let h=`<div class="meta"><span class="tag">Level ${t.level}</span><span>${esc(G[t.topic].name)}</span></div><p class="prompt">${promptHtml(t.p)}</p>`;
+ if(t.uml)h+=umlBox(t.uml);
+ (t.files||[]).forEach(f=>h+=edBox(f));
+ if(t.kind==='mc'){
+  h+=`<div class="opts">`+t.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCDE'[i]}</span>${t.mono?`<pre>${esc(o)}</pre>`:`<span>${esc(o)}</span>`}</button>`).join('')+`</div>`;
+ }else if(t.kind==='line'){
+  h+=`<div class="ed"><div class="tab"><span>${esc(t.file.t)}</span></div><pre><span class="lines">${t.file.c.split('\n').map((l,i)=>`<button data-ln="${i}">${hl(l)||' '}</button>`).join('')}</span></pre></div>`;
+ }else if(t.kind==='gap'){
+  const parts=t.tpl.split(/⟦(\d+)⟧/);let inner='';
+  parts.forEach((p,i)=>{if(i%2===0)inner+=hl(p);else{const g=t.gaps[+p],id='g'+p;
+   inner+=g.opts?`<select id="${id}" aria-label="Lücke ${+p+1}"><option value="">…</option>${g.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input id="${id}" aria-label="Lücke ${+p+1}" autocomplete="off" autocapitalize="off" spellcheck="false" style="--w:${g.w||10}ch">`;}});
+  h+=edBox({t:t.tplT},inner);
+ }else if(t.kind==='out'){
+  h+=`<p class="lbl">Konsole (jede Ausgabe von println in eine eigene Zeile):</p><textarea id="ans" class="console" rows="3" spellcheck="false" autocapitalize="off"></textarea>`;
+ }else if(t.kind==='write'){
+  h+=`<p class="lbl">Dein Code${t.solT?` (Klasse ${esc(t.solT)})`:' (Hauptprogramm)'}:</p><textarea id="ans" class="code" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>`;
+ }
+ h+=`<div class="acts">${t.kind!=='mc'&&t.kind!=='line'?'<button class="b p" id="chk">Prüfen</button>':''}<button class="b" id="show">Lösung zeigen</button><button class="b ${t.kind==='mc'||t.kind==='line'?'p':''}" id="next">Neue Aufgabe</button></div><div class="fb" id="fb"></div><div class="sol" id="sol"></div>`;
+ box.innerHTML=h;
+ if(t.kind==='write')$('ans').value=UI.vals[0]??t.start;
+ if(t.kind==='out')$('ans').value=UI.vals[0]??'';
+ if(t.kind==='gap')t.gaps.forEach((g,i)=>{if(UI.vals[i]!=null)$('g'+i).value=UI.vals[i]});
+ bindTask();stats();
+}
+function bindTask(){
+ const t=T;
+ $('next').onclick=newTask;$('show').onclick=showSol;
+ if($('chk'))$('chk').onclick=check;
+ if(t.kind==='mc')document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickMC(+b.dataset.i,b));
+ if(t.kind==='line')document.querySelectorAll('.lines button').forEach(b=>b.onclick=()=>pickLine(+b.dataset.ln,b));
+ if(t.kind==='gap')t.gaps.forEach((g,i)=>{const e=$('g'+i);e.addEventListener('input',()=>{UI.vals[i]=e.value;e.classList.remove('good','wrong');snap()});e.addEventListener('change',()=>{UI.vals[i]=e.value;snap()});e.addEventListener('keydown',ev=>{if(ev.key==='Enter')check()})});
+ const a=$('ans');if(a){a.addEventListener('input',()=>{UI.vals[0]=a.value;snap()});
+  if(t.kind==='write')a.addEventListener('keydown',ev=>{
+   if(ev.key==='Tab'&&!ev.shiftKey){ev.preventDefault();a.setRangeText('   ',a.selectionStart,a.selectionEnd,'end');UI.vals[0]=a.value}
+   else if(ev.key==='Enter'){ev.preventDefault();const b=a.value.slice(0,a.selectionStart),ln=b.slice(b.lastIndexOf('\n')+1),ind=ln.match(/^\s*/)[0]+(/\{\s*$/.test(ln)?'   ':'');a.setRangeText('\n'+ind,a.selectionStart,a.selectionEnd,'end');UI.vals[0]=a.value}
+  });}
+}
+function fb(cls,html){const f=$('fb');f.className='fb on '+cls;f.innerHTML=html}
+function award(ok){
+ const L=T.level;
+ if(ok&&!UI.done){UI.done=true;S.solved[L]++;
+  const first=!UI.tried,pts=UI.shown?0:(L===1?(first?1:0):L);S.pts+=pts;S.streak=pts?S.streak+1:0;}
+ if(!ok)S.streak=0;
+ if(!UI.tried)S.tries[L]++;UI.tried=true;save();stats();snap();
+}
+function pickMC(i,b){
+ if(UI.done)return;const ok=i===T.ok;
+ b.classList.add(ok?'good':'wrong');
+ if(ok){document.querySelectorAll('.opt')[T.ok].classList.add('good');fb('ok',`<b>Richtig.</b> ${md(T.ex||'')}`);}
+ else fb('no','<b>Leider falsch.</b> Versuche es noch einmal oder lass dir die Lösung zeigen.');
+ award(ok);
+}
+function pickLine(i,b){
+ if(UI.done)return;const ok=T.ok.includes(i);
+ b.classList.add(ok?'good':'wrong');
+ if(ok)fb('ok',`<b>Richtig.</b> ${md(T.ex||'')}`);else fb('no','<b>Das ist nicht die gesuchte Zeile.</b> Versuche es noch einmal.');
+ award(ok);
+}
+const nz=s=>String(s).replace(/\s+/g,'').replace(/;+$/,';');
+function gapOk(g,v){
+ const a=nz(v);if(!a)return false;
+ return g.ok.some(o=>{const b=nz(o);return a===b||a===b.replace(/;$/,'')||a+';'===b||a.replace(/^\((.*)\)$/,'$1')===b});
+}
+function gapsCheck(gaps,vals){
+ let bound=null;
+ return gaps.map((g,i)=>{const v=String(vals[i]||"");
+  if(!g.re)return gapOk(g,v);
+  const n=v.replace(/\s+/g," ").trim().replace(/;$/,"").trim();if(!n)return false;
+  for(const r of g.re){const src=r.replace(/@/g,bound?bound.replace(/[$]/g,"\\function check(){"):"§");
+   const m=n.match(new RegExp("^(?:"+toRe(src).source+")$"));
+   if(m){if(g.bind)bound=m[1];return true}}
+  return false});
+}
+function check(){
+ const t=T;
+ if(t.kind==='gap'){
+  const v=t.gaps.map((g,i)=>$('g'+i).value);let ok;
+  if(t.sim){
+   const seq=v.length===3&&t.gaps[0].opts?simFor(v[0],'i'+v[1]+v[2],'i++'):simFor(v[0],v[1],v[2]);
+   ok=!!seq&&seq.join()===t.sim.target.join();
+   t.gaps.forEach((g,i)=>$('g'+i).classList.toggle('good',ok));t.gaps.forEach((g,i)=>$('g'+i).classList.toggle('wrong',!ok&&v[i]!==''));
+   if(ok)fb('ok',`<b>Richtig.</b> Dein Schleifenkopf erzeugt genau ${esc(seq.join(' '))}.`);
+   else fb('no',seq?`<b>Noch nicht.</b> Dein Schleifenkopf erzeugt: ${esc(seq.join(' ')||'keine Ausgabe')}${seq.length>60?' …':''}`:'<b>Noch nicht.</b> Fülle alle Lücken aus. Die Zählvariable heißt <code>i</code>, zum Beispiel <code>i &lt;= 10</code> und <code>i++</code>.');
+  }else{
+   const r=gapsCheck(t.gaps,v);ok=r.every(Boolean);
+   r.forEach((x,i)=>{const e=$('g'+i);e.classList.toggle('good',x);e.classList.toggle('wrong',!x)});
+   const n=r.filter(Boolean).length;
+   if(ok)fb('ok',`<b>Richtig.</b> ${md(t.ex||'')}`);else fb('no',`<b>${n} von ${r.length} Lücken sind richtig.</b> Die roten Lücken stimmen noch nicht.`);
+  }
+  award(ok);return;
+ }
+ if(t.kind==='out'){
+  const clean=s=>s.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/\n+$/,'').replace(/^\n+/,'');
+  const ok=clean($('ans').value)===clean(t.ok);
+  if(ok)fb('ok',`<b>Richtig.</b> ${md(t.ex||'')}`);else fb('no','<b>Die Ausgabe stimmt noch nicht.</b> Achte auch auf Leerzeichen und darauf, dass jedes println eine neue Zeile beginnt.');
+  award(ok);return;
+ }
+ if(t.kind==='write'){
+  const code=$('ans').value,n=normCode(code);
+  const res=t.checks.map(c=>({l:c.l,ok:c.r.some(r=>toRe(r).test(n))}));
+  res.push({l:'Alle Klammern sind geschlossen',ok:braces(n)&&n.length>0});
+  const ok=res.every(r=>r.ok),cnt=res.filter(r=>r.ok).length;
+  fb(ok?'ok':'no',`<b>${ok?'Alles erfüllt.':`${cnt} von ${res.length} Punkten erfüllt.`}</b><ul>${res.map(r=>`<li class="${r.ok?'':'x'}">${esc(r.l)}</li>`).join('')}</ul>${ok?'<p class="note">Vergleiche deinen Code noch mit der Musterlösung und teste ihn in der Online-IDE.</p>':''}`);
+  if(ok)solBox();
+  award(ok);
+ }
+}
+function solText(){
+ const t=T;
+ if(t.kind==='mc')return null;
+ if(t.kind==='line')return null;
+ if(t.kind==='gap'){if(t.sim)return t.sol;return t.gaps.map(g=>g.sol??g.ok[0])}
+ if(t.kind==='out')return t.ok;
+ return t.sol;
+}
+function solBox(){
+ const t=T;
+ if(t.kind==='write')$('sol').innerHTML=`<h3>Musterlösung</h3>`+edBox({t:t.solT||'Hauptprogramm_1',c:t.sol})+(t.ex?`<p class="note">${md(t.ex)}</p>`:'');
+}
+function showSol(){
+ const t=T;UI.shown=true;
+ if(t.kind==='mc'){document.querySelectorAll('.opt')[t.ok].classList.add('good');fb('info',`<b>Lösung: ${'ABCDE'[t.ok]}.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
+ else if(t.kind==='line'){t.ok.forEach(i=>document.querySelectorAll('.lines button')[i].classList.add('good'));fb('info',`<b>Lösung ist markiert.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
+ else if(t.kind==='gap'){const s=solText();s.forEach((v,i)=>{const e=$('g'+i);e.value=v;UI.vals[i]=v;e.classList.add('good');e.classList.remove('wrong')});fb('info',`<b>Lösung eingetragen.</b> ${md(t.ex||'')}`);}
+ else if(t.kind==='out'){fb('info',`<b>Lösung:</b><div class="ed"><pre>${esc(t.ok)}</pre></div>${md(t.ex||'')}`);}
+ else solBox();
+ save();stats();snap();
+}
+function stats(){
+ $('pts').textContent=S.pts;$('str').textContent=S.streak;
+ const mx=Math.max(5,...Object.values(S.solved));
+ $('bars').innerHTML=[1,2,3].map(l=>`<div><span>Level ${l}</span><i style="--w:${Math.round(S.solved[l]/mx*100)}%"></i><b>${S.solved[l]}</b></div>`).join('')+'<span class="note">gelöste Aufgaben</span>';
+}
+function topicsUI(){
+ [['t9',9],['t10',10]].forEach(([id,j])=>{$(id).innerHTML=TOP.filter(t=>G[t].j===j).map(t=>`<label><input type="checkbox" id="tp-${t}" data-t="${t}" ${S.topics.includes(t)?'checked':''}>${esc(G[t].name)}</label>`).join('')});
+ document.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S.topics=TOP.filter(t=>$('tp-'+t).checked);save();newTask()});
+}
+function levelUI(){document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.l===S.level)))}
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;save();levelUI();newTask()});
+$('all9').onclick=()=>{S.topics=TOP.filter(t=>G[t].j===9);save();topicsUI();newTask()};
+$('allT').onclick=()=>{S.topics=[...TOP];save();topicsUI();newTask()};
+$('reset').onclick=()=>{S.pts=0;S.streak=0;S.solved={1:0,2:0,3:0};S.tries={1:0,2:0,3:0};save();stats()};
+
+function snap(){}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({T,UI}));
+function start(d){
+ levelUI();topicsUI();
+ if(d&&d.T&&G[d.T.topic]){T=d.T;UI=d.UI||UI;render();}else newTask();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+/* Testzugang */
+window.__JU={gapsCheck,solText:()=>solText(),G,TOP,toRe,normCode,braces,simFor,gapOk,newTask:(t,l)=>{S.topics=[t];S.level=l;newTask();return T},get T(){return T}};
+}
+</script>
+</body>
+</html>
