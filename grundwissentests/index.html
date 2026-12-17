@@ -114,7 +114,7 @@ footer.band{padding-block:16px 26px;border-top:1px solid var(--line);font-size:1
     <h2>Abgegeben – dein Abgabecode</h2>
     <p>Kopiere den <b>vollständigen</b> Code und gib ihn so ab, wie es deine Lehrkraft gesagt hat. Ohne diesen Code ist deine Abgabe nicht gültig.</p>
     <textarea id="sCode" rows="7" readonly></textarea>
-    <div class="acts"><button class="b p" id="sCopy">Code kopieren</button><button class="b" id="sSave">Als Textdatei speichern</button><span class="note" id="sCopyMsg"></span></div>
+    <div class="acts"><button class="b p" id="sForm" hidden>Code kopieren und Abgabe öffnen</button><button class="b" id="sCopy">Code kopieren</button><button class="b" id="sSave">Als Textdatei speichern</button><span class="note" id="sCopyMsg"></span></div>
    </div>
   </div></main>
  </div>
@@ -140,6 +140,7 @@ footer.band{padding-block:16px 26px;border-top:1px solid var(--line);font-size:1
    <div class="panel">
     <label class="fl" for="tTitle">Titel des Tests</label><input id="tTitle" class="in" placeholder="z. B. Klassendefinitionen" style="max-width:520px">
     <label class="fl" for="tTime">Bearbeitungszeit in Minuten (0 = ohne Zeitlimit, bei Ablauf wird automatisch abgegeben)</label><input id="tTime" class="in num" type="number" min="0" max="180" value="0">
+    <label class="fl" for="tForm">Abgabelink (optional, z. B. Link zum Teams-Chat oder -Kanal der Klasse; die Schüler bekommen dann einen Knopf „Code kopieren und Abgabe öffnen“)</label><input id="tForm" class="in" placeholder="https://teams.microsoft.com/…" style="max-width:520px">
    </div>
    <div class="acts"><button class="b" id="tPreset">Wie Excel-Test „Klassendefinitionen“ (25 BE)</button><span class="note">Jede Schülerin und jeder Schüler bekommt eigene Zufallswerte, Aufgabentypen und BE bleiben gleich.</span></div>
    <div class="scroll"><table class="t"><thead><tr><th>Aufgabentyp</th><th>Anzahl</th><th>BE je Aufgabe</th></tr></thead><tbody id="tTypes"></tbody></table></div>
@@ -156,10 +157,10 @@ footer.band{padding-block:16px 26px;border-top:1px solid var(--line);font-size:1
   </section>
 
   <section id="tEval" hidden>
-   <label class="fl" for="tCodes">Abgabecodes einfügen (beliebig viele, z. B. untereinander)</label>
+   <label class="fl" for="tCodes">Abgabecodes einfügen (beliebig viele; du kannst auch den ganzen kopierten Teams-Chat einfügen, Namen und Uhrzeiten werden ignoriert)</label>
    <textarea id="tCodes" class="in" rows="7" style="font:13px/1.4 'Courier New',monospace"></textarea>
    <div class="acts"><button class="b p" id="tRun">Auswerten</button><label class="b">Textdateien laden<input type="file" id="tFiles" accept=".txt,text/plain" multiple hidden></label><span class="note" id="tEvalMsg"></span></div>
-   <div class="panel"><h2>Notenschlüssel</h2><div id="tKey"></div><div class="row"><button class="b sm" id="tKeyReset">Standard (Note 4 ab 50 %)</button><span class="note" id="tKeyBE"></span></div></div>
+   <div class="panel"><h2>Notenschlüssel</h2><div id="tKey"></div><div class="row"><button class="b sm" id="tKeyReset">Standard (Note 4 ab 50 %)</button><label class="note">Abzug je Tippfehler <select id="tTypo"><option value="0">0 BE</option><option value="0.5">0,5 BE</option><option value="1">1 BE</option></select></label><span class="note" id="tKeyBE"></span></div></div>
    <div id="tResBox" hidden>
     <p class="warnTxt" id="tMulti"></p>
     <div class="scroll"><table class="t" id="tRes"></table></div>
@@ -327,7 +328,7 @@ const GEN={
    grade(a){const n=norm(a);let p=null;const hm=n.match(new RegExp('^(public )?'+K+'\\(('+reEsc(T)+' ('+ID+'))?\\)\\{'));if(hm)p=hm[3]||null;
     const headOk=!!hm&&(V===null?!!p:!p);
     const st=bodyStmts(n)||[];const okAssign=st.length===1&&assignOk(st[0],A,V===null?p:V,V===null);
-    return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Konstruktorkopf '+K+'('+(V===null?T+' …':'')+') ohne Rückgabetyp',p:.5,ok:headOk},{l:'Zuweisung an '+A+(V===null?' aus dem Parameter':' = '+V),p:1,ok:okAssign}])}}
+    return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Konstruktorkopf '+K+'('+(V===null?T+' …':'')+') ohne Rückgabetyp',p:.5,ok:headOk},{l:V===null?'Parameter wird zugewiesen':'Attribut '+A+' wird ein Wert zugewiesen',p:.5,ok:st.length===1&&(V===null?!!p&&new RegExp('^(this\\.)?'+ID+'='+p+'$').test(st[0])&&st[0]!==p+'='+p:new RegExp('^(this\\.)?'+A+'=').test(st[0]))},{l:V===null?'Zuweisung an das Attribut '+A:'richtiger Wert '+V,p:.5,ok:okAssign}])}}
  },
  kons2(R,U){const k=R.take(D.kons2,U.kons);const[K,T1,A1,T2,A2,V2]=k;
   let prompt;if(V2===null)prompt='Implementiere für die Klasse '+code(K)+' einen Konstruktor, der die Attribute '+code(A1)+(T1!==T2?' vom Typ '+code(T1):'')+' und '+code(A2)+(T1===T2?', jeweils':'')+' vom Typ '+code(T2)+' mit Parameterwerten initialisiert. Die Parameternamen darfst du frei wählen.';
@@ -353,14 +354,14 @@ const GEN={
    grade(a){const n=norm(a);
     const pub={l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)};
     if(set){const hm=n.match(new RegExp('^(public )?void '+ID+'\\('+reEsc(T)+' ('+ID+')\\)\\{'));const p=hm&&hm[2];const st=bodyStmts(n)||[];
-     return runChecks([pub,{l:'Methodenkopf void …('+T+' …)',p:.5,ok:!!hm},{l:'Zuweisung '+A+' = Parameter',p:1,ok:!!p&&st.length===1&&assignOk(st[0],A,p,true)}])}
+     return runChecks([pub,{l:'Methodenkopf void …('+T+' …)',p:.5,ok:!!hm},{l:'Parameter wird zugewiesen',p:.5,ok:!!p&&st.length===1&&new RegExp('^(this\\.)?'+ID+'='+p+'$').test(st[0])&&!(st[0]===p+'='+p)},{l:'Zuweisung an das Attribut '+A,p:.5,ok:!!p&&st.length===1&&assignOk(st[0],A,p,true)}])}
     const hm=new RegExp('^(public )?'+reEsc(T)+' '+ID+'\\(\\)\\{').test(n);const st=bodyStmts(n)||[];
-    return runChecks([pub,{l:'Methodenkopf '+T+' …()',p:.5,ok:hm},{l:'return '+A+';',p:1,ok:st.length===1&&new RegExp('^return (this\\.)?'+A+'$').test(st[0])}])}}
+    return runChecks([pub,{l:'Methodenkopf '+T+' …()',p:.5,ok:hm},{l:'return-Anweisung',p:.5,ok:st.length===1&&/^return ./.test(st[0])},{l:'gibt '+A+' zurück',p:.5,ok:st.length===1&&new RegExp('^return (this\\.)?'+A+'$').test(st[0])}])}}
  },
  ausgabe(R,U){const at=R.take(D.attribute,U.attr);const[T,A]=at;
   return{type:'ausgabe',be:2,prompt:'Implementiere eine Methode, die den Wert des Attributs '+code(A)+' vom Typ '+code(T)+' in der Konsole ausgibt. Den Methodennamen darfst du frei wählen.',input:{kind:'code',rows:6},
    sol:'public void '+A+'Ausgeben()\n{\n   println('+A+');\n}',
-   grade(a){const n=norm(a);const st=bodyStmts(n)||[];return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Methodenkopf void …()',p:.5,ok:new RegExp('^(public )?void '+ID+'\\(\\)\\{').test(n)},{l:'println('+A+');',p:1,ok:st.length===1&&new RegExp('^println\\((this\\.)?'+A+'\\)$').test(st[0])}])}}
+   grade(a){const n=norm(a);const st=bodyStmts(n)||[];return runChecks([{l:'Zugriffsmodifikator public',p:.5,ok:/^public /.test(n)},{l:'Methodenkopf void …()',p:.5,ok:new RegExp('^(public )?void '+ID+'\\(\\)\\{').test(n)},{l:'Ausgabe mit println(…)',p:.5,ok:st.length===1&&/^println\(.+\)$/.test(st[0])},{l:'gibt '+A+' aus',p:.5,ok:st.length===1&&new RegExp('^println\\((this\\.)?'+A+'\\)$').test(st[0])}])}}
  },
  objekt(R,U){const o=R.take(D.objekte,U.obj);const[K,ats]=o;const vals=ats.map(x=>randVal(R,x[2]));
   const sig='public '+K+'('+ats.map(x=>x[0]+' '+x[1]+'Neu').join(', ')+')';
@@ -394,7 +395,20 @@ function assignOk(s,A,x,isParam){if(x==null)return false;const m=s.match(new Reg
 function buildTest(cfg,seed){const R=Rng(seed);const U={attr:new Set(),kkopf:new Set(),klasse:new Set(),meth:new Set(),kons:new Set(),obj:new Set(),fehler:new Set()};const tasks=[];
  for(const[t,c]of cfg.ty){if(!GEN[t]||!c)continue;if(t==='datentyp'){tasks.push(GEN.datentyp(R,U,c))}else for(let i=0;i<c;i++)tasks.push(GEN[t](R,U))}
  for(const f of(cfg.fr||[]))tasks.push(GEN.frei(R,U,1,f));
+ for(const t of tasks)if(t.input.kind==='code'&&t.type!=='fehler'&&t.type!=='frei')typoWrap(t);
  return tasks}
+/* ---------- Tippfehler-Toleranz ---------- */
+const KW=['public','private','void','int','double','boolean','char','String','return','class','new','this','println','true','false','System','out'];
+function osa(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function idents(src){return String(src||'').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,' ').match(/[A-Za-z_][A-Za-z0-9_]*/g)||[]}
+function typoWrap(t){const g=t.grade;const vocab=new Set([...KW,...idents(t.sol),...idents(String(t.prompt).replace(/<[^>]+>/g,' ').replace(/&quot;/g,'"'))]);
+ t.grade=function(a,opt){const strict=g(a);if(strict.pts>=strict.max||!a)return strict;const ded=opt&&opt.typo!=null?opt.typo:.5;
+  const cands=[];for(const w of new Set(idents(a))){if(vocab.has(w)||w.length<3)continue;const m=[...vocab].filter(v=>v.length>=3&&(v.toLowerCase()===w.toLowerCase()||osa(w,v)<=1));if(m.length===1)cands.push([w,m[0]])}
+  let cur=String(a),best=strict;const used=[];
+  for(const[w,v]of cands){const tryA=cur.replace(new RegExp('\\b'+w+'\\b','g'),v);const r=g(tryA);if(r.pts>best.pts){cur=tryA;best=r;used.push([w,v])}}
+  if(!used.length)return strict;const pts=Math.max(strict.pts,best.pts-ded*used.length);if(pts<=strict.pts&&ded>0)return strict;
+  return{pts,max:best.max,notes:best.notes.concat(used.map(([w,v])=>({ok:false,l:'Tippfehler '+w+' statt '+v+' (als richtig gewertet)',p:-ded}))),review:true,typo:used.length}}}
 function totalBE(cfg){try{return buildTest(cfg,1).reduce((s,t)=>s+t.be,0)}catch(e){return 0}}
 
 /* Notenvorschlag */
@@ -472,6 +486,7 @@ const Student={
  showCode(){const S=this.S;$('sTasks').querySelectorAll('[data-i]').forEach(el=>el.disabled=true);$('sSubmit').hidden=true;$('sClock').textContent='abgegeben';
   $('sDone').hidden=false;$('sCode').value=S.code;$('sDone').scrollIntoView({behavior:'smooth'});
   $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('sCopyMsg').textContent='Code kopiert.'}catch(e){$('sCode').select();document.execCommand('copy');$('sCopyMsg').textContent='Code markiert und kopiert.'}};
+  if(this.cfg.fu&&/^https:\/\//.test(this.cfg.fu)){$('sForm').hidden=false;$('sForm').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$('sCopyMsg').textContent='Code kopiert. Füge ihn dort mit Strg+V ein und sende ihn ab.'}catch(e){$('sCode').select();document.execCommand('copy')}window.open(this.cfg.fu,'_blank','noopener')}}
   $('sSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([S.code+'\n'],{type:'text/plain'}));a.download=('Abgabe_'+S.n).replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.txt';a.click()}}
 };
 
@@ -494,7 +509,7 @@ const Teacher={
   $('tFree').querySelectorAll('[data-fb]').forEach(e=>e.oninput=()=>{this.free[+e.dataset.fb].be=+e.value||0;this.sum()});
   $('tFree').querySelectorAll('[data-fx]').forEach(e=>e.onclick=()=>{this.free.splice(+e.dataset.fx,1);this.renderFree()});this.sum()},
  cfg(){const ty=[];$('tTypes').querySelectorAll('input').forEach(i=>{const n=Math.max(0,Math.min(+i.max,parseInt(i.value)||0));if(n)ty.push([i.dataset.t,n])});
-  return{v:1,ti:$('tTitle').value.trim()||'Grundwissentest',ty,fr:this.free.filter(f=>f.p.trim()).map(f=>({p:f.p.trim(),be:f.be})),tl:Math.max(0,parseInt($('tTime').value)||0)}},
+  return{v:1,ti:$('tTitle').value.trim()||'Grundwissentest',ty,fr:this.free.filter(f=>f.p.trim()).map(f=>({p:f.p.trim(),be:f.be})),tl:Math.max(0,parseInt($('tTime').value)||0),...(/^https:\/\//.test($('tForm').value.trim())?{fu:$('tForm').value.trim()}:{})}},
  sum(){const c=this.cfg();const tasks=buildTest(c,1);$('tSum').textContent=tasks.length+' Aufgaben · '+fmtBE(tasks.reduce((s,t)=>s+t.be,0))+' BE'},
  make(){const pw=this.pw();if(!pw)return;const c=this.cfg();if(!c.ty.length&&!c.fr.length){$('tLinkBox').hidden=false;$('tLink').value='';$('tLinkMsg').textContent='Wähle mindestens eine Aufgabe aus.';return}
   c.id=b64u(nacl.randomBytes(6));c.pk=b64u(teacherKeys(pw).publicKey);
@@ -512,16 +527,23 @@ const Teacher={
   $('tKey').querySelectorAll('input').forEach(e=>e.oninput=()=>{this.key[+e.dataset.k]=+e.value;localStorage.setItem('gwt-key',JSON.stringify(this.key));this.table()});
   $('tKeyReset').onclick=()=>{localStorage.removeItem('gwt-key');this.key=DEFAULT_KEY.slice();$('tKey').querySelectorAll('input').forEach((e,i)=>e.value=this.key[i]);this.table()};
   $('tFiles').onchange=async e=>{for(const f of e.target.files)$('tCodes').value+='\n'+await f.text();e.target.value=''};
+  $('tTypo').value=localStorage.getItem('gwt-typo')??'0.5';$('tTypo').onchange=()=>{localStorage.setItem('gwt-typo',$('tTypo').value);this.regrade();this.table();if(this.cur!=null&&this.rows&&this.rows[this.cur])this.detail(this.cur)};
   $('tRun').onclick=()=>this.run();$('tCsv').onclick=()=>this.csv()},
  async run(){const pw=this.pw();if(!pw)return;const keys=teacherKeys(pw);
-  const chunks=$('tCodes').value.split(/(?=GWT1-)/).map(c=>c.replace(/\s+/g,'')).filter(c=>c.startsWith('GWT1-')).map(c=>'GWT1-'+c.slice(5).replace(/[^A-Za-z0-9_-].*$/,''));
-  const seen=new Set();this.rows=[];let bad=0,dup=0;
-  for(const c of chunks){if(seen.has(c)){dup++;continue}seen.add(c);
-   try{const p=await open_(c,keys);const tasks=buildTest(p.c,p.s);const id=p.c.id+'-'+p.s+'-'+hashStr(p.n);
-    const res=tasks.map((t,i)=>t.grade(p.a[i]));this.rows.push({p,tasks,res,id})}catch(e){bad++}}
-  this.rows.sort((a,b)=>a.p.n.localeCompare(b.p.n,'de'));
+  /* Codes robust aus beliebigem Text lesen (z. B. kopierter Teams-Chat mit Namen und Uhrzeiten); umbrochene Codes werden zeilenweise zusammengesetzt */
+  const parts=$('tCodes').value.split(/GWT1-/).slice(1);
+  const seen=new Set();this.rows=[];let bad=0,dup=0,found=0;
+  for(const part of parts){const toks=part.split(/\s+/);let body='',p=null,used='';found++;
+   for(let k=0;k<6&&k<toks.length;k++){const m=toks[k].match(/^[A-Za-z0-9_-]*/)[0];body+=m;
+    try{p=await open_('GWT1-'+body,keys);used=body;break}catch(e){}
+    if(m.length!==toks[k].length)break}
+   if(!p){bad++;continue}if(seen.has(used)){dup++;continue}seen.add(used);
+   const tasks=buildTest(p.c,p.s);const id=p.c.id+'-'+p.s+'-'+hashStr(p.n);this.rows.push({p,tasks,id})}
+  const chunks={length:found};
+  this.rows.sort((a,b)=>a.p.n.localeCompare(b.p.n,'de'));this.regrade();
   $('tEvalMsg').textContent=this.rows.length+' Abgabe(n) gelesen'+(bad?' · '+bad+' Code(s) beschädigt oder mit anderem Lehrerpasswort erstellt':'')+(dup?' · '+dup+' doppelt eingefügt':'')+(chunks.length?'':' · keine Abgabecodes gefunden (sie beginnen mit GWT1-)');
   this.table();$('tDetail').innerHTML=''},
+ regrade(){const typo=+(localStorage.getItem('gwt-typo')??.5);for(const r of this.rows||[])r.res=r.tasks.map((t,i)=>t.grade(r.p.a[i],{typo}))},
  ov(id){return JSON.parse(localStorage.getItem('gwt-ov-'+id)||'{}')},
  score(r){const ov=this.ov(r.id);let pts=0,max=0,open=0;r.res.forEach((x,i)=>{max+=x.max;if(ov[i]!=null)pts+=ov[i];else{pts+=x.pts;if(x.review)open++}});return{pts,max,open,pct:max?pts/max*100:0}},
  table(){const rows=this.rows||[];$('tResBox').hidden=!rows.length;if(!rows.length)return;
@@ -541,7 +563,7 @@ const Teacher={
   r.tasks.forEach((t,j)=>{const x=r.res[j],a=p.a[j];const shown=Array.isArray(a)?t.input.items.map((v,k)=>String.fromCharCode(97+k)+') '+v+'  →  '+(a[k]||'–')).join('\n'):(a==null||a===''?'(keine Antwort)':String(a));
    h+=`<div class="dtask${x.review&&ov[j]==null?' rev':''}"><div class="meta"><span class="tag">Aufgabe ${j+1}</span><span>${TYPES[t.type]?TYPES[t.type].name:'Freie Aufgabe'}</span></div><p>${t.prompt}</p>
    <div class="two"><div><div class="lbl">Antwort</div><pre class="ans">${esc(shown)}</pre></div><div><div class="lbl">Musterlösung</div><pre class="ans sol">${esc(t.sol)}</pre></div></div>
-   <ul class="checks">${x.notes.map(n=>`<li class="${n.ok?'':'x'}">${esc(n.l)} <span class="note">(${fmtBE(n.p)} BE)</span></li>`).join('')}</ul>
+   <ul class="checks">${x.notes.map(n=>`<li class="${n.ok?'':'x'}">${esc(n.l)} <span class="note">(${n.p<0?'−'+fmtBE(-n.p):fmtBE(n.p)} BE)</span></li>`).join('')}</ul>
    <div class="row">Automatisch: <b>${fmtBE(x.pts)} / ${fmtBE(x.max)} BE</b>${x.review?' <span class="warnTxt">bitte prüfen</span>':''} · <label>Deine Bewertung <input type="number" class="in num" min="0" max="${x.max}" step="0.5" data-o="${j}" value="${ov[j]??''}" placeholder="${fmtBE(x.pts)}"></label></div></div>`});
   $('tDetail').innerHTML=h;
   $('tDetail').querySelectorAll('[data-o]').forEach(e=>e.oninput=()=>{const o=this.ov(r.id);if(e.value==='')delete o[+e.dataset.o];else o[+e.dataset.o]=Math.max(0,Math.min(+e.max,+e.value));localStorage.setItem('gwt-ov-'+r.id,JSON.stringify(o));e.closest('.dtask').classList.remove('rev');this.table()});
