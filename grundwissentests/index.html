@@ -44,6 +44,7 @@ textarea:disabled,select:disabled,input:disabled{opacity:.8}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .b{display:inline-block;text-decoration:none;font:inherit;font-weight:700;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;border:2px solid var(--acc);background:var(--bg);color:var(--acc)}
 .b.p{background:var(--acc);color:var(--accInk)}
+.b.del{border-color:var(--bad);color:var(--bad)}
 .b.sm{font-size:14px;padding:4px 10px;min-height:32px;border-radius:8px}
 .b:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .note{font-size:14px;color:var(--mute)}
@@ -153,7 +154,7 @@ footer.band{padding-block:16px 26px;border-top:1px solid var(--line);font-size:1
     <div class="acts"><button class="b p" id="tCopy">Link kopieren</button><a class="b" id="tOpen" target="_blank" rel="noopener">Als Schüler ausprobieren</a></div>
     <p class="note" id="tLinkMsg"></p>
    </div>
-   <div class="panel" id="tSavedBox" hidden><h2>Zuletzt erstellte Tests (auf diesem Gerät)</h2><ul id="tSaved"></ul></div>
+   <div class="panel" id="tSavedBox" hidden><h2>Zuletzt erstellte Tests (auf diesem Gerät)</h2><p class="note">„Entfernen“ löscht den Test nur aus dieser Liste. Schon verteilte Links funktionieren weiter, abgegebene Codes kannst du weiter auswerten.</p><ul id="tSaved"></ul></div>
   </section>
 
   <section id="tEval" hidden>
@@ -518,8 +519,10 @@ const Teacher={
   $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('tLinkMsg').textContent='Link kopiert.'}catch(e){$('tLink').select()}};
   const saved=JSON.parse(localStorage.getItem('gwt-tests')||'[]');saved.unshift({ti:c.ti,link,d:Date.now(),be:fmtBE(buildTest(c,1).reduce((s,t)=>s+t.be,0))});localStorage.setItem('gwt-tests',JSON.stringify(saved.slice(0,30)));this.loadSaved()},
  loadSaved(){const saved=JSON.parse(localStorage.getItem('gwt-tests')||'[]');$('tSavedBox').hidden=!saved.length;
-  $('tSaved').innerHTML=saved.map((s,i)=>`<li><b>${esc(s.ti)}</b> <span class="note">${fmtTime(s.d)} · ${s.be} BE</span> <button class="b sm" data-cp="${i}">Link kopieren</button> <a class="b sm" href="${esc(s.link)}" target="_blank" rel="noopener">öffnen</a></li>`).join('');
-  $('tSaved').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(saved[+b.dataset.cp].link);b.textContent='kopiert'}catch(e){}})},
+  $('tSaved').innerHTML=saved.map((s,i)=>`<li><b>${esc(s.ti)}</b> <span class="note">${fmtTime(s.d)} · ${s.be} BE</span> <button class="b sm" data-cp="${i}">Link kopieren</button> <a class="b sm" href="${esc(s.link)}" target="_blank" rel="noopener">öffnen</a> <button class="b sm del" data-rm="${i}">entfernen</button></li>`).join('');
+  $('tSaved').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(saved[+b.dataset.cp].link);b.textContent='kopiert'}catch(e){}});
+  $('tSaved').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='wirklich entfernen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='entfernen'}},4000);return}
+   const cur=JSON.parse(localStorage.getItem('gwt-tests')||'[]');cur.splice(+b.dataset.rm,1);localStorage.setItem('gwt-tests',JSON.stringify(cur));this.loadSaved()})},
 
  /* ----- Auswertung ----- */
  evalInit(){this.key=JSON.parse(localStorage.getItem('gwt-key')||'null')||DEFAULT_KEY.slice();
