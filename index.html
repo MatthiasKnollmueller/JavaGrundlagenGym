@@ -1134,6 +1134,7 @@ function topicsUI(){
 }
 const NEED={2:[1,5],3:[2,10]},LVT={1:'Anklicken und auswählen',2:'Lücken ergänzen, Fehler beheben, Ausgaben bestimmen',3:'Klassen, Methoden und Programme schreiben'};
 function levelUp(L){
+ return; // freies Üben: keine Sperre, kein automatischer Wechsel
  const n=L+1;if(!NEED[n]||S.unl>=n||S.run[L]<NEED[n][1])return;
  S.unl=n;S.pending=n;levelUI();
  $('fb').insertAdjacentHTML('beforeend',`<p><b>Stark, ${NEED[n][1]} richtige in Folge! Level ${n} ist jetzt freigeschaltet.</b> Die nächste Aufgabe kommt aus Level ${n}. Zu Level ${L} kannst du jederzeit zurückwechseln.</p>`);
@@ -1186,7 +1187,7 @@ function snap(){}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({T,UI}));
 function start(d){
- if(S.level>S.unl)S.level=S.unl;route();levelUI();topicsUI();
+ S.unl=3;S.pending=0;route();levelUI();topicsUI();
  if(d&&d.T&&G[d.T.topic]){T=d.T;UI=d.UI||UI;render();}else newTask();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
