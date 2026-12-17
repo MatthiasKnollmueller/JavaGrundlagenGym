@@ -9,7 +9,7 @@ Eine einzelne Datei `index.html`. Sie läuft ohne Server, zum Beispiel auf GitHu
    - **Level 1:** anklicken und auswählen (Multiple Choice, Auswahllisten, fehlerhafte Zeile anklicken)
    - **Level 2:** Lücken eintippen, Fehlerzeilen korrigieren, Konsolenausgaben bestimmen
    - **Level 3:** Klassen, Methoden und Hauptprogramme selbst schreiben. Danach zeigt eine Checkliste, was erfüllt ist, dazu die Musterlösung.
-3. **Level-Aufstieg:** Level 2 wird nach **5 richtigen Aufgaben in Folge** in Level 1 freigeschaltet, Level 3 nach **10 in Folge** in Level 2. „Richtig“ heißt: im ersten Versuch und ohne „Lösung zeigen“. Danach kann man zwischen den freigeschalteten Leveln frei wechseln.
+3. **Level wählen:** Alle drei Level sind jederzeit frei wählbar.
 4. **Punkte:** Level 1 = 1 Punkt, Level 2 = 2 Punkte, Level 3 = 3 Punkte, nur wenn die Aufgabe im ersten Versuch stimmt. Nach „Lösung zeigen“ gibt es keine Punkte.
 5. **Namen in Aufgaben:** Steht dort „frei wählbar“, darf der Name selbst gewählt werden. Sonst ist er vorgegeben.
 
@@ -31,6 +31,5 @@ Beispiel:
 ## Für die Lehrkraft
 
 - **Nachweise prüfen:** Die Seite mit `…/index.html#pruefen` (oder `#prüfen`) öffnen, das Stundenwort eingeben, alle Nachweise einfügen (eine Zeile pro Schüler) und auf **Prüfen** klicken. Die Tabelle zeigt ✔ für unveränderte Nachweise mit passendem Stundenwort und ✘, wenn Zahlen, Name, Datum oder Stundenwort nicht passen.
-- **Alle Level ansehen:** `…/index.html#alle-level` schaltet in der eigenen Sitzung alle Level frei, zum Beispiel zur Vorbereitung.
 - **Grenzen:** Ohne Server ist der Nachweis nicht vollständig fälschungssicher. Wer den Quelltext genau liest, könnte die Berechnung nachbauen. Gegen einfaches Ändern der Zahlen reicht er. Auffällig kurze Zeiträume mit vielen gelösten Aufgaben sind ein zusätzlicher Hinweis.
 - **Hinweis:** Level 3 prüft die wichtigsten Bestandteile des Codes, führt ihn aber nicht aus. Ob er läuft, testen die Schüler zusätzlich in der Online-IDE.
