@@ -27,6 +27,7 @@ header p{margin:0 0 18px;color:#b9c0c6;max-width:62ch}
 .lv button{flex:1 1 180px;text-align:left;border:0;border-radius:8px 8px 0 0;background:var(--edTab);color:#c9d0d6;padding:12px 16px;font:inherit;cursor:pointer;min-height:44px}
 .lv button b{display:block;font-size:19px;color:#fff}
 .lv button span{font-size:14px}
+.lv button:disabled{cursor:default;opacity:.75}
 .lv button[aria-selected=true]{background:var(--bg);color:var(--mute)}
 .lv button[aria-selected=true] b{color:var(--ink)}
 main.band{padding-block:22px 40px}
@@ -96,6 +97,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fb li{padding:2px 0}
 .fb li::before{content:"✔ ";color:var(--ok);font-weight:700}
 .fb li.x::before{content:"✘ ";color:var(--bad)}
+.fl{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+.in{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.in:focus{outline:none;border-color:var(--acc)}
+#nw textarea,#check textarea{background:var(--bg);color:var(--ink);border-color:var(--line);margin-top:8px}
+table.ck{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+table.ck th,table.ck td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cOk{color:var(--ok);font-weight:700}.cBad{color:var(--bad);font-weight:700}
 .uml{display:inline-block;border:2px solid var(--ink);background:var(--bg);font:16px/1.45 "Courier Prime","Courier New",monospace;margin:0 0 16px;min-width:240px}
 .uml div{padding:6px 12px;border-top:2px solid var(--ink)}
 .uml div:first-child{border-top:0;text-align:center;font-weight:700}
@@ -110,7 +118,7 @@ footer.band{padding-block:18px 28px;border-top:1px solid var(--line);font-size:1
 <header class="band">
  <div class="wrap">
   <h1>Java-Grundstrukturen üben</h1>
-  <p>Jede Aufgabe wird zufällig erzeugt. Wähle ein Level und die Themen, dann geht es los.</p>
+  <p>Jede Aufgabe wird zufällig erzeugt. Wähle ein Level und die Themen, dann geht es los. Der Code ist so geschrieben wie in der Online-IDE.</p>
   <div class="lv" role="tablist" id="lv">
    <button role="tab" data-l="1" aria-selected="true"><b>Level 1</b><span>Anklicken und auswählen</span></button>
    <button role="tab" data-l="2" aria-selected="false"><b>Level 2</b><span>Lücken ergänzen, Ausgaben bestimmen</span></button>
@@ -121,6 +129,21 @@ footer.band{padding-block:18px 28px;border-top:1px solid var(--line);font-size:1
 <main class="band">
  <div class="wrap grid">
   <section class="task" id="task" aria-live="polite"></section>
+  <section class="task" id="check" hidden>
+   <div class="meta"><span class="tag">Lehrkraft</span><span>Nachweise prüfen</span></div>
+   <div id="ckGate">
+    <p class="prompt">Gib das Stundenwort dieser Stunde ein.</p>
+    <label class="fl" for="ckWord">Stundenwort</label><input id="ckWord" class="in" type="password" autocomplete="off" spellcheck="false">
+    <div class="acts"><button class="b p" id="ckGo">Weiter</button></div>
+   </div>
+   <div id="ckMain" hidden>
+    <p class="prompt">Füge alle abgegebenen Nachweise ein, je einen pro Zeile. Geprüft wird mit dem Stundenwort „<span id="ckShow"></span>“.</p>
+    <label class="fl" for="ckIn">Nachweise</label><textarea id="ckIn" rows="8" spellcheck="false"></textarea>
+    <div class="acts"><button class="b p" id="ckRun">Prüfen</button><button class="b" id="ckBack">anderes Stundenwort</button></div>
+   </div>
+   <div class="scroll" id="ckOut"></div>
+   <p class="note">✔ heißt: Der Text ist unverändert und passt zum Stundenwort. ✘ heißt: Zahlen, Name, Datum oder Stundenwort stimmen nicht mit dem Prüfcode überein. Achte zusätzlich auf auffällig kurze Zeiträume.</p>
+  </section>
   <aside>
    <div class="panel">
     <h2>Themen</h2>
@@ -137,7 +160,16 @@ footer.band{padding-block:18px 28px;border-top:1px solid var(--line);font-size:1
      <div><b id="str">0</b><span>richtig in Folge</span></div>
     </div>
     <div class="bars" id="bars"></div>
-    <p class="note" id="since"></p><p class="note">Punkte gibt es nur, wenn die Aufgabe im ersten Versuch stimmt: Level 1 bringt 1 Punkt, Level 2 bringt 2 und Level 3 bringt 3 Punkte. Nach „Lösung zeigen“ gibt es keine Punkte. Der Stand gilt für diese Sitzung und lässt sich nicht zurücksetzen.</p>
+    <p class="note" id="since"></p>
+    <div class="mini"><button class="b" id="nwBtn">Nachweis erstellen</button></div>
+    <div id="nw" hidden>
+     <label class="fl" for="nwName">Dein Name</label><input id="nwName" class="in" autocomplete="name">
+     <label class="fl" for="nwWord">Stundenwort (steht an der Tafel)</label><input id="nwWord" class="in" autocomplete="off" autocapitalize="off" spellcheck="false">
+     <div class="mini"><button class="b p" id="nwMake">Erzeugen</button></div>
+     <textarea id="nwOut" rows="4" readonly hidden></textarea>
+     <div class="mini"><button class="b" id="nwCopy" hidden>Kopieren</button></div>
+     <p class="note" id="nwHint"></p>
+    </div><p class="note">Punkte gibt es nur, wenn die Aufgabe im ersten Versuch stimmt: Level 1 bringt 1 Punkt, Level 2 bringt 2 und Level 3 bringt 3 Punkte. Nach „Lösung zeigen“ gibt es keine Punkte. Der Stand gilt für diese Sitzung und lässt sich nicht zurücksetzen.</p>
    </div>
   </aside>
  </div>
@@ -854,6 +886,70 @@ G.erbe[3].push(()=>{
 });
 
 
+/* ---------- Fehlersuche ---------- */
+const lit=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Fehler in der Klasse: bad/good sind ganze, eingerückte Zeilen des Klassencodes
+function classBugs(x){
+ const k=x.k,GN=`get${cap(x.s.n)}`;
+ return [
+  {good:`      this.${x.s.n} = ${x.s.n};`,bad:`      ${x.s.n} = ${x.s.n};`,d:`Im Konstruktor fehlt \`this.\`. Dadurch wird der Parameter sich selbst zugewiesen und das Attribut ${x.s.n} bleibt \`null\`.`},
+  {good:`      ${k.n} = ${k.n} + ${k.p};`,alt:[`${k.n} += ${k.p};`,`this.${k.n} = this.${k.n} + ${k.p};`,`${k.n} = ${k.p} + ${k.n};`],bad:`      ${k.n} = ${k.p};`,d:`In \`${k.m}\` wird ${k.n} mit dem Parameter überschrieben statt erhöht.`},
+  {good:`   int ${k.g}() {`,bad:`   void ${k.g}() {`,d:`Eine Methode mit \`return\` braucht einen Rückgabetyp. \`void\` heißt, dass nichts zurückgegeben wird.`},
+  {good:`      return ${k.n};`,alt:[`return this.${k.n};`],bad:`      ${k.n};`,d:`Im Getter fehlt \`return\`. Ohne return liefert die Methode keinen Wert.`},
+  {good:`   ${x.c}(String ${x.s.n}, int ${x.f.n}) {`,bad:`   void ${x.c}(String ${x.s.n}, int ${x.f.n}) {`,d:'Ein Konstruktor hat keinen Rückgabetyp, auch kein `void`. Mit `void` wäre es eine gewöhnliche Methode.'},
+  {good:`   int ${k.n};`,bad:`   int ${k.n}`,d:'Am Ende der Attributdeklaration fehlt das Semikolon.'},
+  {good:`   String ${GN}() {`,bad:`   int ${GN}() {`,d:`Der Rückgabetyp passt nicht: ${x.s.n} ist ein String, die Methode verspricht aber einen int.`},
+  {good:`      ${k.n} = 0;`,alt:[`this.${k.n} = 0;`],bad:`      ${k.n} == 0;`,d:'`==` vergleicht nur und verändert nichts. Für eine Zuweisung braucht man ein einzelnes `=`.'}
+ ];
+}
+function bugClass(x){return cls(x,{getS:true})}
+// Fehler im Hauptprogramm
+function mainBugs(x){
+ const k=x.k,o=x.o[0],sv=x.s.v[0],fv=x.f.v[0],n=RI(2,9);
+ const L=[newObj(x,0,sv,fv),`${o}.${k.m}(${n});`,`println(${o}.${k.g}());`];
+ return {L,bugs:[
+  {i:0,good:L[0],bad:`${x.c} ${o} = ${x.c}("${sv}", ${fv});`,d:'Beim Erzeugen eines Objekts fehlt `new`.'},
+  {i:0,good:L[0],bad:`${x.c} ${o} = new ${x.c}(${sv}, ${fv});`,d:`Der Text ${sv} muss in Anführungszeichen stehen, sonst sucht Java eine Variable mit diesem Namen.`},
+  {i:0,good:L[0],bad:`${x.c} ${o} = new ${x.c}(${fv}, "${sv}");`,d:'Die Werte stehen in der falschen Reihenfolge. Sie müssen zur Reihenfolge der Parameter im Konstruktor passen.'},
+  {i:1,good:L[1],bad:`${o}.${k.m};`,d:'Beim Methodenaufruf fehlen die Klammern mit dem Wert für den Parameter.'},
+  {i:1,good:L[1],bad:`${k.m}(${n});`,d:'Es fehlt das Objekt vor dem Punkt. Java weiß sonst nicht, für welches Objekt die Methode aufgerufen wird.'},
+  {i:2,good:L[2],bad:`println(${o}.${k.g});`,d:'Beim Aufruf des Getters fehlen die runden Klammern.'},
+  {i:0,good:L[0],bad:`${x.c.toLowerCase()} ${o} = new ${x.c}("${sv}", ${fv});`,d:'Der Klassenname wird großgeschrieben. Java unterscheidet Groß- und Kleinschreibung.'}
+ ]};
+}
+// Fehler in Verzweigung und Schleife
+function flowBugs(){
+ const v=RI(3,9),g=RI(10,20),n=RI(4,8);
+ return [
+  {L:[`int punkte = ${g};`,`if (punkte = ${g}) {`,'   println("Ziel erreicht");','}'],i:1,good:`if (punkte == ${g}) {`,d:'In einer Bedingung vergleicht man mit `==`. Ein einzelnes `=` ist eine Zuweisung.'},
+  {L:[`int zahl = ${v};`,`if (zahl > 5); {`,'   println("groß");','}'],i:1,good:'if (zahl > 5) {',d:'Das Semikolon nach der Bedingung beendet die if-Anweisung. Der Block danach wird dann immer ausgeführt.'},
+  {L:[`for (int i = 1; i <= ${n}; i++); {`,'   println(i);','}'],i:0,good:`for (int i = 1; i <= ${n}; i++) {`,d:'Das Semikolon nach dem Schleifenkopf erzeugt eine leere Schleife. Der Block gehört dann nicht mehr dazu.'},
+  {L:['int summe = 0;',`for (int i = 1; i <= ${n}; i++) {`,'   int summe = summe + i;','}','println(summe);'],i:2,good:'   summe = summe + i;',alt:['summe += i;','summe = i + summe;'],d:'`summe` ist schon deklariert. In der Schleife darf nicht noch einmal `int` davor stehen.'},
+  {L:[`int x = ${v};`,'if (x > 10) {','   println("groß")','} else {','   println("klein");','}'],i:2,good:'   println("groß");',d:'Am Ende der Anweisung fehlt das Semikolon.'},
+  {L:[`String name = "Eva";`,`int alter = "${RI(12,16)}";`,'println(name + " ist " + alter);'],i:1,good:null,goodF:l=>l.replace(/"/g,''),d:'Eine Zahl für eine int-Variable steht ohne Anführungszeichen. Mit Anführungszeichen wäre es ein String.'}
+ ];
+}
+function pickBug(){
+ const t=R(3);
+ if(t===0){const x=P(CTX),code=bugClass(x),L=code.split('\n'),b=P(classBugs(x)),i=L.indexOf(b.good);
+  if(i<0)return pickBug();L[i]=b.bad;return {files:[],file:F(x.c,L.join('\n')),i,good:b.good.trim(),alt:b.alt||[],d:b.d};}
+ if(t===1){const x=P(CTX),m=mainBugs(x),b=P(m.bugs),L=[...m.L];L[b.i]=b.bad;return {files:[F(x.c,cls(x))],file:F('Hauptprogramm_1',L.join('\n')),i:b.i,good:b.good.trim(),alt:[],d:b.d};}
+ const b=P(flowBugs()),L=[...b.L];const good=(b.good||b.goodF(L[b.i])).trim();return {files:[],file:F('Hauptprogramm_1',L.join('\n')),i:b.i,good,alt:b.alt||[],d:b.d};
+}
+G.fehler={name:'Fehler finden und beheben',j:9,
+ 1:[()=>{const b=pickBug();return {kind:'line',p:'Der Code enthält genau einen Fehler. Gib die fehlerhafte Zeile an. Klicke dazu auf die Zeile.',files:b.files,file:b.file,ok:[b.i],ex:b.d};}],
+ 2:[()=>{const b=pickBug(),L=b.file.c.split('\n'),ind=L[b.i].match(/^\s*/)[0],bad=L[b.i].trim();L[b.i]=ind+'⟦0⟧';
+   return gapTask({p:'Die Zeile mit dem Eingabefeld enthält einen Fehler. Korrigiere sie direkt im Feld.',files:b.files,tpl:L.join('\n'),tplT:b.file.t,gaps:[{ok:[b.good,...b.alt],pre:bad,w:Math.max(bad.length,b.good.length)+4}],ex:b.d});}],
+ 3:[()=>{
+   const x=P(CTX),code=bugClass(x),L=code.split('\n'),bs=shuf(classBugs(x)).filter(b=>L.includes(b.good)).slice(0,R(2)?2:3);
+   bs.forEach(b=>{L[L.indexOf(b.good)]=b.bad});const buggy=L.join('\n');
+   const pre=s=>'(^|[{;}] )';
+   return writeTask({p:`Die Klasse \`${x.c}\` enthält ${bs.length} Fehler. Finde sie und korrigiere den Code im Eingabefeld. Der Rest des Codes soll unverändert bleiben.`,start:buggy,
+    checks:bs.map((b,j)=>({l:`Fehler ${j+1} behoben`,r:[b.good.trim(),...(b.alt||[])].map(g=>`^(?![^]*(^|[{;}] )${lit(b.bad.trim())}(?!\\s*[;\\w]))[^]*(^|[{;}] )${lit(g)}`)})),
+    sol:code,solT:x.c,ex:bs.map((b,j)=>`Fehler ${j+1}: ${b.d}`).join(' ')});
+  }]};
+
+TOP.splice(TOP.indexOf('loop')+1,0,'fehler');
 /* ---------- Regex-Prüfung für Level 3 ---------- */
 function normCode(s){return s.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').trim()}
 function toRe(t){
@@ -876,13 +972,14 @@ function simFor(start,cond,upd){
 
 /* ---------- Zustand ---------- */
 const KEY='javaUeben.sitzung';
-let S={level:1,topics:TOP.filter(t=>G[t].j===9),pts:0,streak:0,solved:{1:0,2:0,3:0},tries:{1:0,2:0,3:0},wrong:0,since:Date.now()};
+let S={level:1,topics:TOP.filter(t=>G[t].j===9),pts:0,streak:0,solved:{1:0,2:0,3:0},tries:{1:0,2:0,3:0},wrong:0,since:Date.now(),unl:1,run:{1:0,2:0,3:0},pending:0};
 let T=null,UI={vals:[],tried:false,shown:false,done:false,sel:-1};
 try{const s=JSON.parse(sessionStorage.getItem(KEY));if(s&&s.topics)S={...S,...s,topics:s.topics.filter(t=>G[t])}}catch(e){}
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const $=id=>document.getElementById(id);
 function newTask(){
+ if(S.pending){S.level=S.pending;S.pending=0;save();levelUI()}
  const ts=S.topics.length?S.topics:TOP;const t=P(ts);const fns=G[t][S.level];
  T=P(fns)();T.topic=t;T.level=S.level;T.max=maxPts(T);UI={vals:[],tried:false,shown:false,done:false,wrong:0};render();
 }
@@ -914,7 +1011,7 @@ function render(){
  box.innerHTML=h;
  if(t.kind==='write')$('ans').value=UI.vals[0]??t.start;
  if(t.kind==='out')$('ans').value=UI.vals[0]??'';
- if(t.kind==='gap')t.gaps.forEach((g,i)=>{if(UI.vals[i]!=null)$('g'+i).value=UI.vals[i]});
+ if(t.kind==='gap')t.gaps.forEach((g,i)=>{if(UI.vals[i]!=null)$('g'+i).value=UI.vals[i];else if(g.pre!=null)$('g'+i).value=g.pre});
  bindTask();stats();
 }
 function bindTask(){
@@ -937,9 +1034,9 @@ function award(ok){
  const L=T.level;
  if(!UI.tried){S.tries[L]++;UI.tried=true}
  if(UI.done){save();stats();return}
- if(ok){UI.done=true;S.solved[L]++;const p=UI.wrong?0:T.max;S.pts+=p;S.streak=UI.wrong?0:S.streak+1;
+ if(ok){UI.done=true;S.solved[L]++;const p=UI.wrong?0:T.max;S.pts+=p;S.streak=UI.wrong?0:S.streak+1;S.run[L]=UI.wrong?0:(S.run[L]||0)+1;levelUp(L);
   $('fb').insertAdjacentHTML('beforeend',`<p class="note"><b>+${ptsTxt(p)}</b>${UI.wrong?` (${UI.wrong} Fehlversuch${UI.wrong>1?'e':''})`:''}</p>`);}
- else{if(!UI.wrong)$('fb').insertAdjacentHTML('beforeend','<p class="note">Für diese Aufgabe gibt es keine Punkte mehr. Löse sie trotzdem, sie zählt als gelöst.</p>');UI.wrong++;S.wrong++;S.streak=0;}
+ else{if(!UI.wrong)$('fb').insertAdjacentHTML('beforeend','<p class="note">Für diese Aufgabe gibt es keine Punkte mehr. Löse sie trotzdem, sie zählt als gelöst.</p>');UI.wrong++;S.wrong++;S.streak=0;S.run[L]=0;}
  save();stats();
 }
 function pickMC(i,b){
@@ -1017,7 +1114,7 @@ function solBox(){
  if(t.kind==='write')$('sol').innerHTML=`<h3>Musterlösung</h3>`+edBox({t:t.solT||'Hauptprogramm_1',c:t.sol})+(t.ex?`<p class="note">${md(t.ex)}</p>`:'');
 }
 function showSol(){
- const t=T;UI.shown=true;if(!UI.tried){S.tries[t.level]++;UI.tried=true}UI.done=true;S.streak=0;
+ const t=T;UI.shown=true;S.run[t.level]=0;if(!UI.tried){S.tries[t.level]++;UI.tried=true}UI.done=true;S.streak=0;
  if(t.kind==='mc'){document.querySelectorAll('.opt')[t.ok].classList.add('good');fb('info',`<b>Lösung: ${'ABCDE'[t.ok]}.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
  else if(t.kind==='line'){t.ok.forEach(i=>document.querySelectorAll('.lines button')[i].classList.add('good'));fb('info',`<b>Lösung ist markiert.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
  else if(t.kind==='gap'){const s=solText();s.forEach((v,i)=>{const e=$('g'+i);e.value=v;UI.vals[i]=v;e.classList.add('good');e.classList.remove('wrong')});fb('info',`<b>Lösung eingetragen.</b> ${md(t.ex||'')}`);}
@@ -1029,28 +1126,73 @@ function stats(){
  $('pts').textContent=S.pts;$('str').textContent=S.streak;
  const mx=Math.max(5,...Object.values(S.tries));
  $('bars').innerHTML=[1,2,3].map(l=>`<div><span>Level ${l}</span><i style="--w:${Math.round(S.solved[l]/mx*100)}%"></i><b>${S.solved[l]}/${S.tries[l]}</b></div>`).join('')+`<span class="note">gelöst / bearbeitet · Fehlversuche insgesamt: ${S.wrong}</span>`;
- const d=new Date(S.since);$('since').textContent=`Sitzung seit ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;
+ levelUI();const d=new Date(S.since);$('since').textContent=`Sitzung seit ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;
 }
 function topicsUI(){
  [['t9',9],['t10',10]].forEach(([id,j])=>{$(id).innerHTML=TOP.filter(t=>G[t].j===j).map(t=>`<label><input type="checkbox" id="tp-${t}" data-t="${t}" ${S.topics.includes(t)?'checked':''}>${esc(G[t].name)}</label>`).join('')});
  document.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S.topics=TOP.filter(t=>$('tp-'+t).checked);save();newTask()});
 }
-function levelUI(){document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.l===S.level)))}
-document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;save();levelUI();newTask()});
+const NEED={2:[1,5],3:[2,10]},LVT={1:'Anklicken und auswählen',2:'Lücken ergänzen, Fehler beheben, Ausgaben bestimmen',3:'Klassen, Methoden und Programme schreiben'};
+function levelUp(L){
+ const n=L+1;if(!NEED[n]||S.unl>=n||S.run[L]<NEED[n][1])return;
+ S.unl=n;S.pending=n;levelUI();
+ $('fb').insertAdjacentHTML('beforeend',`<p><b>Stark, ${NEED[n][1]} richtige in Folge! Level ${n} ist jetzt freigeschaltet.</b> Die nächste Aufgabe kommt aus Level ${n}. Zu Level ${L} kannst du jederzeit zurückwechseln.</p>`);
+}
+function levelUI(){document.querySelectorAll('#lv button').forEach(b=>{const l=+b.dataset.l,lock=l>S.unl;b.setAttribute('aria-selected',String(l===S.level));b.disabled=lock;
+ b.innerHTML=`<b>Level ${l}${lock?' 🔒':''}</b><span>${lock?`frei nach ${NEED[l][1]} richtigen in Folge in Level ${NEED[l][0]}${S.unl===l-1?` (${S.run[l-1]||0}/${NEED[l][1]})`:''}`:LVT[l]}</span>`})}
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{if(+b.dataset.l>S.unl)return;S.level=+b.dataset.l;save();levelUI();newTask()});
 $('all9').onclick=()=>{S.topics=TOP.filter(t=>G[t].j===9);save();topicsUI();newTask()};
 $('allT').onclick=()=>{S.topics=[...TOP];save();topicsUI();newTask()};
+
+/* ---------- Nachweis ---------- */
+const SALT='jgs-OIDE-7Qm2';
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let n=(h2>>>0)*4294967296+(h1>>>0),o='';for(let i=0;i<8;i++){o+=A[n%32];n=Math.floor(n/32)}return o.slice(0,4)+'-'+o.slice(4)}
+const normW=w=>w.trim().toLowerCase().replace(/\s+/g,' ');
+const codeFor=(body,word)=>hash(body.replace(/\s+/g,' ').trim()+'|'+normW(word)+'|'+SALT);
+const two=n=>String(n).padStart(2,'0'),hm=d=>`${two(d.getHours())}:${two(d.getMinutes())}`;
+function makeProof(){
+ const name=$('nwName').value.trim().replace(/·/g,'-'),word=$('nwWord').value;
+ if(!name||!normW(word)){$('nwHint').textContent='Trage deinen Namen und das Stundenwort ein.';return}
+ const a=new Date(S.since),b=new Date();
+ const body=`Java üben · ${name} · ${two(b.getDate())}.${two(b.getMonth()+1)}.${b.getFullYear()} · ${hm(a)}–${hm(b)} · ${S.pts} Punkte · L1 ${S.solved[1]}/${S.tries[1]} · L2 ${S.solved[2]}/${S.tries[2]} · L3 ${S.solved[3]}/${S.tries[3]} · Fehlversuche ${S.wrong}`;
+ const out=$('nwOut');out.value=`${body} · Prüfcode ${codeFor(body,word)}`;out.hidden=false;$('nwCopy').hidden=false;
+ $('nwHint').textContent='Kopiere den Text und gib ihn so ab, wie deine Lehrkraft es sagt. Verändere ihn nicht, sonst ist der Prüfcode ungültig.';
+}
+$('nwBtn').onclick=()=>{$('nw').hidden=!$('nw').hidden};
+$('nwMake').onclick=makeProof;
+$('nwCopy').onclick=async()=>{const o=$('nwOut');try{await navigator.clipboard.writeText(o.value);$('nwHint').textContent='Kopiert.'}catch(e){o.focus();o.select();$('nwHint').textContent='Markiert. Kopiere mit Strg+C bzw. Cmd+C.'}};
+function runCheck(){
+ const word=$('ckWord').value,rows=[];
+ $('ckIn').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
+  const m=l.match(/^(.*?)\s*·\s*Prüfcode\s+([A-Z0-9]{4}-[A-Z0-9]{4})\s*$/);
+  if(!m){rows.push({bad:true,raw:l});return}
+  const p=m[1].split('·').map(x=>x.trim()),ok=codeFor(m[1],word)===m[2];
+  rows.push({ok,name:p[1]||'?',date:p[2]||'',time:p[3]||'',pts:p[4]||'',l1:p[5]||'',l2:p[6]||'',l3:p[7]||'',f:p[8]||''});
+ });
+ rows.sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
+ $('ckOut').innerHTML=rows.length?`<table class="ck"><thead><tr><th></th><th>Name</th><th>Datum</th><th>Zeitraum</th><th>Punkte</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Fehlversuche</th></tr></thead><tbody>${rows.map(r=>r.raw!==undefined?`<tr><td class="cBad">?</td><td colspan="8">Zeile nicht erkannt: ${esc(r.raw.slice(0,60))}</td></tr>`:`<tr><td class="${r.ok?'cOk':'cBad'}">${r.ok?'✔':'✘'}</td><td>${esc(r.name)}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td><td>${esc(r.pts)}</td><td>${esc(r.l1.replace(/^L1 /,''))}</td><td>${esc(r.l2.replace(/^L2 /,''))}</td><td>${esc(r.l3.replace(/^L3 /,''))}</td><td>${esc(r.f.replace(/^Fehlversuche /,''))}</td></tr>`).join('')}</tbody></table>`:'<p>Keine Nachweise gefunden.</p>';
+}
+$('ckRun').onclick=runCheck;
+$('ckGo').onclick=()=>{if(!normW($('ckWord').value))return;$('ckShow').textContent=$('ckWord').value.trim();$('ckGate').hidden=true;$('ckMain').hidden=false;$('ckIn').focus()};
+$('ckWord').addEventListener('keydown',e=>{if(e.key==='Enter')$('ckGo').click()});
+$('ckBack').onclick=()=>{$('ckGate').hidden=false;$('ckMain').hidden=true;$('ckOut').innerHTML='';$('ckWord').value='';$('ckWord').focus()};
+function route(){const h=decodeURIComponent(location.hash).toLowerCase(),t=h==='#pruefen'||h==='#prüfen';$('check').hidden=!t;$('task').hidden=t;document.querySelector('aside').hidden=t;document.getElementById('lv').hidden=t;
+ if(location.hash==='#alle-level'){S.unl=3;save();levelUI()}}
+addEventListener('hashchange',route);
 
 function snap(){}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({T,UI}));
 function start(d){
- levelUI();topicsUI();
+ if(S.level>S.unl)S.level=S.unl;route();levelUI();topicsUI();
  if(d&&d.T&&G[d.T.topic]){T=d.T;UI=d.UI||UI;render();}else newTask();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 
 /* Testzugang */
-window.__JU={gapsCheck,solText:()=>solText(),G,TOP,toRe,normCode,braces,simFor,gapOk,newTask:(t,l)=>{S.topics=[t];S.level=l;newTask();return T},get T(){return T}};
+window.__JU={codeFor,makeProof,runCheck,gapsCheck,solText:()=>solText(),G,TOP,toRe,normCode,braces,simFor,gapOk,newTask:(t,l)=>{S.topics=[t];S.level=l;newTask();return T},get T(){return T}};
 }
 </script>
 </body>
