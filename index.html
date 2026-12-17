@@ -46,7 +46,7 @@ aside{display:grid;gap:18px}
 .score b{display:block;font-size:30px;line-height:1.1;color:var(--acc)}
 .score span{font-size:14px;color:var(--mute)}
 .bars{display:grid;gap:6px;margin-top:12px;font-size:14px}
-.bars div{display:grid;grid-template-columns:62px minmax(0,1fr) 34px;gap:8px;align-items:center}
+.bars div{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;gap:8px;align-items:center}
 .bars i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bars i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc)}
 .task{border-top:4px solid var(--acc);padding-top:14px}
@@ -137,8 +137,7 @@ footer.band{padding-block:18px 28px;border-top:1px solid var(--line);font-size:1
      <div><b id="str">0</b><span>richtig in Folge</span></div>
     </div>
     <div class="bars" id="bars"></div>
-    <p class="note">Level 1 gibt 1 Punkt beim ersten Versuch, Level 2 gibt 2 und Level 3 gibt 3 Punkte, solange du die Lösung nicht vorher aufdeckst. Der Stand bleibt nur in diesem Browser gespeichert.</p>
-    <div class="mini"><button class="b" id="reset">Stand zurücksetzen</button></div>
+    <p class="note" id="since"></p><p class="note">Punkte gibt es nur, wenn die Aufgabe im ersten Versuch stimmt: Level 1 bringt 1 Punkt, Level 2 bringt 2 und Level 3 bringt 3 Punkte. Nach „Lösung zeigen“ gibt es keine Punkte. Der Stand gilt für diese Sitzung und lässt sich nicht zurücksetzen.</p>
    </div>
   </aside>
  </div>
@@ -186,6 +185,11 @@ const CTX=[
  {c:'Auto',o:['auto1','auto2'],s:{n:'marke',v:['VW','Opel','Ford','Skoda']},f:{n:'baujahr',v:[2015,2019,2022,2012]},d:{n:'tankinhalt',v:['35.5','50.0','42.0']},b:'motorAn',k:{n:'kilometerstand',m:'fahren',p:'km',g:'getKilometerstand',sub:null,u:'Kilometer',w:'den Kilometerstand'}},
  {c:'Konto',o:['konto1','konto2'],s:{n:'inhaber',v:['Eva','Jonas','Lea','Can']},f:{n:'nummer',v:[1001,2034,4711,3150]},d:{n:'zinssatz',v:['1.5','2.0','0.75']},b:'gesperrt',k:{n:'kontostand',m:'einzahlen',p:'betrag',g:'getKontostand',sub:'abheben',u:'Euro',w:'den Kontostand'}},
  {c:'Artikel',o:['artikel1','artikel2'],s:{n:'bezeichnung',v:['Stift','Heft','Lineal','Schere']},f:{n:'artikelnummer',v:[501,502,733,940]},d:{n:'preis',v:['1.99','2.49','0.89']},b:'reduziert',k:{n:'bestand',m:'einlagern',p:'anzahl',g:'getBestand',sub:'auslagern',u:'Stück',w:'den Bestand'}},
+ {c:'Schueler',o:['schueler1','schueler2'],s:{n:'name',v:['Lena','Tom','Mia','Ben']},f:{n:'jahrgangsstufe',v:[9,10,8,7]},d:{n:'notenschnitt',v:['2.3','1.8','3.1']},b:'krank',k:{n:'punkte',m:'punkteHinzufuegen',p:'anzahl',g:'getPunkte',sub:null,u:'Punkte',w:'die Punktzahl'}},
+ {c:'Pflanze',o:['pflanze1','pflanze2'],s:{n:'art',v:['Tomate','Sonnenblume','Basilikum']},f:{n:'topfgroesse',v:[12,20,30]},d:{n:'preis',v:['3.99','5.5','2.0']},b:'bluehend',k:{n:'hoehe',m:'wachsen',p:'zentimeter',g:'getHoehe',sub:'schneiden',u:'Zentimeter',w:'die Höhe'}},
+ {c:'Parkhaus',o:['parkhaus1','parkhaus2'],s:{n:'name',v:['Zentrum','Bahnhof','Klinikum']},f:{n:'etagen',v:[3,4,6]},d:{n:'gebuehr',v:['1.5','2.0','2.5']},b:'geoeffnet',k:{n:'belegt',m:'einfahren',p:'autos',g:'getBelegt',sub:'ausfahren',u:'belegte Plätze',w:'die Zahl der belegten Plätze'}},
+ {c:'Spielfigur',o:['figur1','figur2'],s:{n:'farbe',v:['rot','blau','gelb','gruen']},f:{n:'startfeld',v:[1,11,21,31]},d:{n:'groesse',v:['2.5','3.0']},b:'imHaus',k:{n:'position',m:'vorruecken',p:'felder',g:'getPosition',sub:'zurueckgehen',u:'Felder',w:'die Position'}},
+ {c:'Konzert',o:['konzert1','konzert2'],s:{n:'band',v:['Echo','Nordlicht','Funkwerk']},f:{n:'saal',v:[1,2,3]},d:{n:'eintritt',v:['25.0','19.9','32.5']},b:'ausverkauft',k:{n:'besucher',m:'einlassen',p:'personen',g:'getBesucher',sub:'verlassen',u:'Besucher',w:'die Zahl der Besucher'}},
  {c:'Hund',o:['hund1','hund2'],s:{n:'name',v:['Bello','Luna','Rex','Kira']},f:{n:'alter',v:[2,5,8,3]},d:{n:'gewicht',v:['12.5','30.0','8.2']},b:'hungrig',k:{n:'meter',m:'laufen',p:'strecke',g:'getMeter',sub:null,u:'Meter',w:'die gelaufenen Meter'}}
 ];
 const REL=[
@@ -633,6 +637,222 @@ erbe:{name:'Vererbung',j:10,
   }]}
 };
 const TOP=Object.keys(G);
+/* ---------- Weitere Aufgabentypen ---------- */
+const RECH={
+ quadrat:{c:'   int quadrat(int x) {\n      return x * x;\n   }',f:(x)=>x*x,n:1},
+ summe:{c:'   int summe(int a, int b) {\n      return a + b;\n   }',f:(a,b)=>a+b,n:2},
+ differenz:{c:'   int differenz(int a, int b) {\n      return a - b;\n   }',f:(a,b)=>a-b,n:2},
+ maximum:{c:'   int maximum(int a, int b) {\n      if (a > b) {\n         return a;\n      }\n      return b;\n   }',f:(a,b)=>Math.max(a,b),n:2},
+ verdoppeln:{c:'   int verdoppeln(int x) {\n      return 2 * x;\n   }',f:(x)=>2*x,n:1}
+};
+const rechCode=ms=>'class Rechner {\n\n'+ms.map(m=>RECH[m].c).join('\n\n')+'\n}';
+function rechExpr(ms,depth){ // zufälliger verschachtelter Aufruf
+ const m=P(ms),R_=RECH[m];const args=[];
+ for(let i=0;i<R_.n;i++)args.push(depth>0&&R(2)?rechExpr(ms,depth-1):{s:String(RI(1,9)),v:null});
+ args.forEach(a=>{if(a.v===null)a.v=+a.s});
+ return {s:`r.${m}(${args.map(a=>a.s).join(', ')})`,v:R_.f(...args.map(a=>a.v))};
+}
+
+/* Variablen */
+G.var[1].push(()=>{
+ const okP=['int anzahl = 12;','double preis = 2.5;','String name = "Eva";','boolean fertig = true;','double wert = 7;','int punkte = -3;'];
+ const bad=['int anzahl = 2.5;','String name = Eva;','boolean fertig = "true";','int zahl = "12";','double preis = 2,5;','Int anzahl = 3;','string name = "Eva";','int 2zahl = 4;','boolean fertig = 1;'];
+ return mc({p:'Gib an, welche Deklaration fehlerfrei ist.',ok:P(okP),wrong:bad,ex:'Der Wert muss zum Datentyp passen. Kommazahlen schreibt man mit Punkt, Texte in Anführungszeichen, und `String` beginnt mit einem Großbuchstaben. Eine ganze Zahl darf man einer double-Variable zuweisen, umgekehrt nicht.'});
+});
+G.var[2].push(()=>{
+ const a=RI(7,25),b=RI(2,6);
+ const c=`int a = ${a};\nint b = ${b};\ndouble c = a / b;\nprintln(c);\nprintln(a % b);\nprintln("x" + a + b);\nprintln(a + b + "x");`;
+ return outTask({files:[F('Hauptprogramm_1',c)],ok:`${Math.trunc(a/b)}.0\n${a%b}\nx${a}${b}\n${a+b}x`,ex:'`a / b` wird mit int-Werten berechnet und abgeschnitten, erst danach wird das Ergebnis in den double umgewandelt. Bei `+` mit Text wird von links nach rechts gearbeitet: Steht der Text vorne, wird verkettet, stehen die Zahlen vorne, wird zuerst addiert.'});
+});
+G.var[3].push(()=>{
+ const n=[RI(1,6),RI(1,6),RI(1,6)];
+ const sol=`int note1 = ${n[0]};\nint note2 = ${n[1]};\nint note3 = ${n[2]};\ndouble schnitt = (note1 + note2 + note3) / 3.0;\nprintln("Schnitt: " + schnitt);`;
+ return writeTask({p:`Implementiere ein Hauptprogramm: Deklariere die int-Variablen \`note1\`, \`note2\` und \`note3\` mit den Werten ${n.join(', ')}. Berechne den Durchschnitt als Kommazahl in einer Variable vom Typ double (Name frei wählbar) und gib ihn mit dem Text "Schnitt: " davor aus.`,
+  checks:[...n.map((v,i)=>({l:`note${i+1} mit Wert ${v}`,r:[`int note${i+1} = ${v} ;`]})),{l:'Durchschnitt als double ohne Ganzzahl-Division',r:['double (§) = [^;]*note1[^;]*/ 3\\.0 ;','double (§) = \\( double \\) \\( [^;]*\\) / 3 ;','double (§) = [^;]*/ \\( double \\) 3 ;']},{l:'Ausgabe mit Text',r:['println \\( "Schnitt: " \\+ § \\)']}],sol,ex:'Teilt man durch `3`, rechnet Java mit ganzen Zahlen und schneidet ab. Mit `3.0` wird als Kommazahl gerechnet.'});
+});
+
+/* Bedingte Anweisung */
+G.if[1].push(()=>{
+ const a=RI(12,19),m=P([true,false]),op=P(['&&','||']),g=16;
+ const okv=op==='&&'?(a>=g&&m):(a>=g||m);
+ const c=`int alter = ${a};\nboolean mitEltern = ${m};\nif (alter >= ${g} ${op} mitEltern) {\n   println("Einlass");\n} else {\n   println("kein Einlass");\n}`;
+ return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',c)],ok:okv?'Einlass':'kein Einlass',wrong:['Einlass','kein Einlass','Einlass\nkein Einlass','keine Ausgabe'],ex:'`&&` (und) ist nur wahr, wenn beide Teilbedingungen wahr sind. `||` (oder) ist wahr, sobald mindestens eine wahr ist.'});
+});
+G.if[2].push(()=>{
+ const x=RI(3,25);let o;if(x>10){o=x%2===0?'groß und gerade':'groß und ungerade'}else o='klein';
+ const c=`int x = ${x};\nif (x > 10) {\n   if (x % 2 == 0) {\n      println("groß und gerade");\n   } else {\n      println("groß und ungerade");\n   }\n} else {\n   println("klein");\n}\nprintln("Ende");`;
+ return outTask({files:[F('Hauptprogramm_1',c)],ok:`${o}\nEnde`,ex:'Die innere Verzweigung wird nur erreicht, wenn die äußere Bedingung wahr ist. „Ende“ steht außerhalb und wird immer ausgegeben.'});
+});
+G.if[3].push(()=>{
+ const p=RI(0,60);const sol=`int punkte = ${p};\nif (punkte >= 50) {\n   println("sehr gut");\n} else if (punkte >= 30) {\n   println("bestanden");\n} else {\n   println("nicht bestanden");\n}`;
+ return writeTask({p:`Implementiere ein Hauptprogramm: Deklariere \`punkte\` mit dem Wert ${p}. Gib ab 50 Punkten „sehr gut“ aus, ab 30 Punkten „bestanden“ und sonst „nicht bestanden“. Verwende eine mehrseitige Verzweigung mit else if.`,
+  checks:[{l:`Variable punkte mit Wert ${p}`,r:[`int punkte = ${p} ;`]},{l:'erste Bedingung: ab 50',r:['if \\( punkte >= 50 \\)','if \\( punkte > 49 \\)']},{l:'else if: ab 30',r:['else if \\( punkte >= 30 \\)','else if \\( punkte > 29 \\)']},{l:'else-Zweig',r:['\\} else \\{ println \\( "nicht bestanden" \\)']},{l:'alle drei Ausgaben',r:['"sehr gut"[^]*"bestanden"[^]*"nicht bestanden"']}],sol,ex:'Die Reihenfolge ist wichtig: Prüft man zuerst „ab 30“, landen auch 55 Punkte in diesem Zweig.'});
+});
+
+/* Wiederholung */
+G.loop[1].push(()=>{
+ const a=RI(0,3),b=a+RI(2,5),endless=R(2)===0;
+ const c=`int i = ${a};\nwhile (i < ${b}) {\n   println(i);${endless?'':'\n   i = i + 1;'}\n}`;
+ const ok=endless?'unendlich oft (Endlosschleife)':`${b-a}-mal`;
+ return mc({p:'Gib an, wie oft der Schleifenrumpf ausgeführt wird.',files:[F('Hauptprogramm_1',c)],ok,wrong:['unendlich oft (Endlosschleife)',`${b-a}-mal`,`${b-a+1}-mal`,'0-mal',`${b}-mal`],mono:false,ex:endless?'In der Schleife wird `i` nie verändert. Die Bedingung bleibt deshalb immer wahr.':'`i` wird in jedem Durchlauf um 1 erhöht, bis die Bedingung falsch ist.'});
+});
+G.loop[2].push(()=>{
+ const n=RI(10,20),k=RI(2,5),seq=[];for(let i=1;i<=n;i++)if(i%k===0)seq.push(i);
+ const c=`for (int i = 1; i <= ${n}; i++) {\n   if (i % ${k} == 0) {\n      print(i + " ");\n   }\n}\nprintln("");\nprintln("fertig");`;
+ return outTask({files:[F('Hauptprogramm_1',c)],ok:`${seq.join(' ')}\nfertig`,p:'Gib die Ausgabe des Programms in der Konsole an. `print` beginnt keine neue Zeile, `println` schon.',ex:`Ausgegeben werden nur die Zahlen, bei denen die Division durch ${k} keinen Rest lässt.`});
+});
+G.loop[3].push(()=>{
+ const n=RI(5,12);const sol=`int zahl = ${n};\nwhile (zahl >= 1) {\n   println(zahl);\n   zahl = zahl - 1;\n}\nprintln("Start!");`;
+ return writeTask({p:`Implementiere ein Hauptprogramm, das mit einer while-Schleife einen Countdown von ${n} bis 1 ausgibt (jede Zahl in eine eigene Zeile) und danach „Start!“ ausgibt. Den Namen der Variable darfst du frei wählen.`,
+  checks:[{l:`Startwert ${n}`,r:[`int (§) = ${n} ;`]},{l:'while-Schleife bis 1',r:['while \\( § >= 1 \\)','while \\( § > 0 \\)','while \\( § != 0 \\)']},{l:'Ausgabe im Rumpf',r:['while \\([^)]*\\) \\{[^}]*println \\( § \\)']},{l:'Variable wird verringert',r:['(§) = \\1 - 1 ;','§ -- ;','§ -= 1 ;']},{l:'„Start!“ nach der Schleife',r:['\\} println \\( "Start!" \\)']}],sol});
+});
+G.loop[3].push(()=>{
+ const k=RI(3,9),n=P([5,10]);const sol=`for (int i = 1; i <= ${n}; i++) {\n   println(i * ${k});\n}`;
+ return writeTask({p:`Implementiere ein Hauptprogramm, das mit einer for-Schleife die ersten ${n} Vielfachen von ${k} ausgibt: ${k}, ${2*k}, ${3*k}, … ${n*k}. Den Namen der Zählvariable darfst du frei wählen.`,
+  checks:[{l:'for-Schleife',r:['for \\(']},{l:`${n} Durchläufe`,r:[`for \\( int (§) = 1 ; \\1 <= ${n} ;`,`for \\( int (§) = 1 ; \\1 < ${n+1} ;`,`for \\( int (§) = 0 ; \\1 < ${n} ;`,`for \\( int (§) = ${k} ; \\1 <= ${n*k} ;`]},{l:'Ausgabe des Vielfachen',r:[`println \\( § \\* ${k} \\)`,`println \\( ${k} \\* § \\)`,`println \\( \\( § \\+ 1 \\) \\* ${k} \\)`,`println \\( § \\)[^]*§ = § \\+ ${k}`,`println \\( § \\)[^]*§ \\+= ${k}`]}],sol});
+});
+
+/* Klasse */
+G.klasse[1].push(()=>{
+ const x=P(CTX),k=x.k;
+ return mc({p:`Gib an, welche Zeile in der Klasse \`${x.c}\` ein Attribut korrekt deklariert.`,ok:`int ${k.n};`,wrong:[`int ${k.n}`,`${k.n} int;`,`int ${k.n}();`,`Int ${k.n};`,`int: ${k.n};`,`${k.n}: int;`],ex:'Im Java-Code steht zuerst der Datentyp, dann der Name, am Ende ein Semikolon. Die Schreibweise `name: Typ` gehört ins Klassendiagramm.'});
+});
+G.klasse[2].push(()=>{
+ const x=P(CTX),k=x.k;const A=[[x.s.n,'String'],[x.f.n,'int'],[k.n,'int'],[x.d.n,'double'],[x.b,'boolean']];
+ const code=`class ${x.c} {\n`+A.map(a=>`   ${a[1]} ${a[0]};`).join('\n')+'\n}';
+ const tpl=`${x.c}\n──────────────\n`+A.map((a,i)=>`${a[0]}: ⟦${i}⟧`).join('\n');
+ return gapTask({p:'Ergänze die Datentypen im Klassendiagramm passend zum Java-Code.',files:[F(x.c,code)],tpl,tplT:'Klassendiagramm',gaps:A.map(a=>({ok:[a[1]],w:9})),ex:'Im Klassendiagramm steht hinter dem Attributnamen ein Doppelpunkt und dann der Datentyp.'});
+});
+G.klasse[3].push(()=>{
+ const x=P(CTX),k=x.k;const H=`${x.c} \\( String (§) , int (§) \\) \\{`;
+ const sol=`class ${x.c} {\n   String ${x.s.n};\n   int ${x.f.n};\n   int ${k.n};\n\n   ${x.c}(String ${x.s.n}, int ${x.f.n}) {\n      this.${x.s.n} = ${x.s.n};\n      this.${x.f.n} = ${x.f.n};\n      ${k.n} = 0;\n   }\n}`;
+ return writeTask({p:`Implementiere die Klasse \`${x.c}\` nach dem Klassendiagramm mit allen Attributen und dem Konstruktor. Der Konstruktor setzt ${x.s.n} und ${x.f.n} über die Parameter, ${k.n} startet bei 0. Die Parameternamen darfst du frei wählen.`,uml:umlOf(x.c,[`${x.s.n}: String`,`${x.f.n}: int`,`${k.n}: int`],[`${x.c}(String, int)`]),
+  checks:[{l:'Klassenkopf',r:[`class ${x.c} \\{`]},{l:`Attribut ${x.s.n}`,r:[`String ${x.s.n} ;`]},{l:`Attribut ${x.f.n}`,r:[`int ${x.f.n} ;`]},{l:`Attribut ${k.n}`,r:[`int ${k.n} ;`]},{l:'Konstruktorkopf',r:[H]},{l:`${x.s.n} aus dem Parameter`,r:[`${H}[^]*this\\.${x.s.n} = \\1 ;`,`${H}[^]*[{;] ${x.s.n} = (?!${x.s.n}\\b)\\1 ;`]},{l:`${x.f.n} aus dem Parameter`,r:[`${H}[^]*this\\.${x.f.n} = \\2 ;`,`${H}[^]*[{;] ${x.f.n} = (?!${x.f.n}\\b)\\2 ;`]},{l:`${k.n} startet bei 0`,r:[`(THIS)${k.n} = 0 ;`]}],sol,solT:x.c});
+});
+
+/* Konstruktor */
+G.konstr[1].push(()=>{
+ const x=P(CTX),sv=P(x.s.v),fv=P(x.f.v);
+ return mc({p:`Gib an, welcher Konstruktorkopf zur Anweisung \`new ${x.c}("${sv}", ${fv}, true)\` passt.`,ok:`${x.c}(String ${x.s.n}, int ${x.f.n}, boolean ${x.b})`,wrong:[`${x.c}(int ${x.f.n}, String ${x.s.n}, boolean ${x.b})`,`void ${x.c}(String ${x.s.n}, int ${x.f.n}, boolean ${x.b})`,`${x.c}(String ${x.s.n}, int ${x.f.n})`,`${x.c}(String ${x.s.n}, String ${x.f.n}, boolean ${x.b})`,`${x.c}(${x.s.n}, ${x.f.n}, ${x.b})`],ex:'Anzahl, Reihenfolge und Datentypen der Parameter müssen zu den übergebenen Werten passen. Ein Konstruktor hat keinen Rückgabetyp, auch kein `void`.'});
+});
+G.konstr[2].push(()=>{
+ const x=P(CTX),k=x.k,[o1,o2]=x.o,[s1,s2]=shuf(x.s.v),[f1,f2]=shuf(x.f.v),a=RI(2,9);
+ const code=`${newObj(x,0,s1,f1)}\n${newObj(x,1,s2,f2)}\n${o2}.${k.m}(${a});\n\nprintln(${o1}.${x.s.n} + " " + ${o1}.${k.n});\nprintln(${o2}.${x.f.n} + " " + ${o2}.${k.n});`;
+ return outTask({files:[F(x.c,cls(x)),F('Hauptprogramm_1',code)],ok:`${s1} 0\n${f2} ${a}`,ex:`Der Konstruktor übernimmt ${x.s.n} und ${x.f.n} aus den Parametern, ${k.n} startet bei 0. Nur ${o2} wurde danach verändert.`});
+});
+G.konstr[3].push(()=>{
+ const x=P(CTX),k=x.k,fv=P(x.f.v);const H=`${x.c} \\( String (§) \\) \\{`;
+ const sol=`   ${x.c}(String ${x.s.n}) {\n      this.${x.s.n} = ${x.s.n};\n      ${x.f.n} = ${fv};\n      ${k.n} = 0;\n   }`;
+ return writeTask({p:`Implementiere für die Klasse \`${x.c}\` einen Konstruktor mit nur einem String-Parameter für ${x.s.n} (Name frei wählbar). ${cap(x.f.n)} erhält immer den Startwert ${fv}, ${k.n} startet bei 0.`,
+  files:[F(x.c,`class ${x.c} {\n   String ${x.s.n};\n   int ${x.f.n};\n   int ${k.n};\n\n   // Konstruktor hier ergänzen\n}`)],
+  checks:[{l:'Konstruktorkopf mit einem String-Parameter',r:[H]},{l:`${x.s.n} aus dem Parameter`,r:[`${H}[^]*this\\.${x.s.n} = \\1 ;`,`${H}[^]*[{;] ${x.s.n} = (?!${x.s.n}\\b)\\1 ;`]},{l:`${x.f.n} startet bei ${fv}`,r:[`(THIS)${x.f.n} = ${fv} ;`]},{l:`${k.n} startet bei 0`,r:[`(THIS)${k.n} = 0 ;`]}],sol,solT:x.c});
+});
+
+/* Methoden mit Parametern und Rückgabe (Rechner) */
+G.methode[1].push(()=>{
+ const ms=shuf(Object.keys(RECH)).slice(0,3),e=rechExpr(ms,1);
+ return mc({p:'Gib die Ausgabe des Hauptprogramms an.',files:[F('Rechner',rechCode(ms)),F('Hauptprogramm_1',`Rechner r = new Rechner();\nprintln(${e.s});`)],ok:e.v,wrong:[e.v+1,e.v-1,e.v*2,e.v+2,0],ex:'Werte werden in der Reihenfolge der Parameter übergeben. Bei verschachtelten Aufrufen wird zuerst der innere Aufruf berechnet und sein Rückgabewert weitergegeben.'});
+});
+G.methode[2].push(()=>{
+ const ms=shuf(Object.keys(RECH)).slice(0,3),e1=rechExpr(ms,0),e2=rechExpr(ms,1),a=RI(2,6);
+ const code=`Rechner r = new Rechner();\nint ergebnis = ${e1.s};\nprintln(ergebnis);\nergebnis = ergebnis + ${a};\nprintln(${e2.s.replace(/\d+\)$/,'ergebnis)')});`;
+ const ms2=e2.s.replace(/\d+\)$/,'ergebnis)');
+ // Ergebnis neu berechnen
+ const r={};Object.keys(RECH).forEach(k=>r[k]=RECH[k].f);const ergebnis=e1.v+a;
+ const v=Function('r','ergebnis','return '+ms2)(r,ergebnis);
+ return outTask({files:[F('Rechner',rechCode(ms)),F('Hauptprogramm_1',code)],ok:`${e1.v}\n${v}`,ex:'Der Rückgabewert einer Methode kann in einer Variable gespeichert oder direkt als Wert für einen anderen Aufruf verwendet werden.'});
+});
+G.methode[3].push(()=>{
+ const V=P([
+  {h:'int maximum',t:'int',d:'`maximum` erhält zwei int-Werte und liefert den größeren der beiden zurück.',sol:'   int maximum(int a, int b) {\n      if (a > b) {\n         return a;\n      }\n      return b;\n   }',c:[{l:'Kopf mit Rückgabetyp int und zwei int-Parametern',r:['int maximum \\( int § , int § \\) \\{']},{l:'Vergleich der beiden Parameter',r:['int maximum \\( int (§) , int (§) \\) \\{[^]*if \\( (\\1 [<>]=? \\2|\\2 [<>]=? \\1) \\)']},{l:'beide Parameter können zurückgegeben werden',r:['int maximum \\( int (§) , int (§) \\) \\{[^]*return \\1 ;[^]*return \\2 ;','int maximum \\( int (§) , int (§) \\) \\{[^]*return \\2 ;[^]*return \\1 ;']}]},
+  {h:'boolean istGerade',t:'boolean',d:'`istGerade` erhält eine ganze Zahl und liefert true, wenn sie gerade ist, sonst false.',sol:'   boolean istGerade(int zahl) {\n      return zahl % 2 == 0;\n   }',c:[{l:'Kopf mit Rückgabetyp boolean und int-Parameter',r:['boolean istGerade \\( int § \\) \\{']},{l:'Rest beim Teilen des Parameters durch 2 wird geprüft',r:['boolean istGerade \\( int (§) \\) \\{[^]*\\1 % 2 [!=]= [01]']},{l:'Rückgabe eines Wahrheitswerts',r:['return \\(? § % 2 == 0 \\)? ;','return true ;[^]*return false ;','return false ;[^]*return true ;']}]},
+  {h:'int summeBis',t:'int',d:'`summeBis` erhält eine Zahl n und liefert die Summe 1 + 2 + … + n zurück. Verwende eine Schleife.',sol:'   int summeBis(int n) {\n      int summe = 0;\n      for (int i = 1; i <= n; i++) {\n         summe = summe + i;\n      }\n      return summe;\n   }',c:[{l:'Kopf mit Rückgabetyp int und int-Parameter',r:['int summeBis \\( int § \\) \\{']},{l:'Schleife bis zum Parameter',r:['int summeBis \\( int (§) \\) \\{[^]*(for|while) \\([^)]*<= \\1']},{l:'Summe wird aufaddiert',r:['(§) = \\1 \\+ §','§ \\+= §']},{l:'Summe wird zurückgegeben',r:['return § ;']}]},
+  {h:'int betrag',t:'int',d:'`betrag` erhält eine ganze Zahl und liefert ihren Betrag zurück: Negative Zahlen werden positiv, alle anderen bleiben gleich.',sol:'   int betrag(int x) {\n      if (x < 0) {\n         return -x;\n      }\n      return x;\n   }',c:[{l:'Kopf mit Rückgabetyp int und int-Parameter',r:['int betrag \\( int § \\) \\{']},{l:'Prüfung, ob der Parameter negativ ist',r:['int betrag \\( int (§) \\) \\{[^]*if \\( (\\1 < 0|\\1 <= -1|0 > \\1|\\1 >= 0) \\)']},{l:'Vorzeichenwechsel',r:['return - §','return 0 - §','return § \\* -1','return -1 \\* §','= - § ;','= § \\* -1 ;']},{l:'Rückgabe',r:['return § ;']}]}
+ ]);
+ return writeTask({p:`Implementiere in der Klasse \`Rechner\` die Methode ${V.d} Die Parameternamen darfst du frei wählen.`,files:[F('Rechner','class Rechner {\n\n   // Methode hier ergänzen\n}')],checks:V.c,sol:V.sol,solT:'Rechner'});
+});
+
+/* Objekte und Hauptprogramm */
+G.objekt[1].push(()=>{
+ const x=P(CTX),[o1,o2]=x.o,n=RI(1,3),L=[newObj(x,0,x.s.v[0],x.f.v[0])];let c=1;
+ if(R(2)){L.push(newObj(x,1,x.s.v[1],x.f.v[1]));c++}
+ L.push(`${x.c} kopie = ${o1};`);
+ if(R(2)){L.push(`${x.c} ${x.c.toLowerCase()}3 = new ${x.c}("${x.s.v[2]||x.s.v[0]}", ${x.f.v[2]||1});`);c++}
+ L.push(`kopie = ${o1};`);
+ return mc({p:'Gib an, wie viele Objekte das Hauptprogramm erzeugt.',files:[F(x.c,cls(x)),F('Hauptprogramm_1',L.join('\n'))],ok:c,wrong:[c+1,c+2,c-1,L.length].filter(v=>v>0),mono:false,ex:'Ein neues Objekt entsteht nur mit `new`. Eine Zuweisung wie `kopie = …` erzeugt kein Objekt, sondern nur einen weiteren Verweis auf ein vorhandenes.'});
+});
+G.objekt[2].push(()=>{
+ const x=P(CTX),k=x.k,[o1,o2]=x.o,a=RI(1,9),b=RI(1,9),c=RI(1,9),GN=`get${cap(x.s.n)}`;
+ const code=`${newObj(x,0,x.s.v[0],x.f.v[0])}\n${newObj(x,1,x.s.v[1],x.f.v[1])}\n${o1}.${k.m}(${a});\n${o2}.${k.m}(${b});\n${o1}.${k.m}(${c});\n\nif (${o1}.${k.g}() > ${o2}.${k.g}()) {\n   println(${o1}.${GN}() + " liegt vorne");\n} else {\n   println(${o2}.${GN}() + " liegt vorne");\n}\nprintln(${o1}.${k.g}() + ${o2}.${k.g}());`;
+ return outTask({files:[F(x.c,cls(x,{getS:true})),F('Hauptprogramm_1',code)],ok:`${a+c>b?x.s.v[0]:x.s.v[1]} liegt vorne\n${a+b+c}`,ex:'Zuerst den Stand beider Objekte notieren, dann die Bedingung auswerten. In der letzten Zeile werden zwei int-Werte addiert.'});
+});
+
+/* Datenkapselung */
+G.kapsel[1].push(()=>{
+ const x=P(CTX),k=x.k,o=x.o[0],a=RI(3,20),b=-RI(1,9),S=`set${cap(k.n)}`;
+ const cl=cls(x,{priv:true,set:false}).replace(/\n}$/,`\n\n   void ${S}(int wert) {\n      if (wert >= 0) {\n         ${k.n} = wert;\n      }\n   }\n}`);
+ return mc({p:'Gib die Ausgabe des Hauptprogramms an.',files:[F(x.c,cl),F('Hauptprogramm_1',`${newObj(x,0,x.s.v[0],x.f.v[0])}\n${o}.${S}(${a});\n${o}.${S}(${b});\nprintln(${o}.${k.g}());`)],ok:a,wrong:[b,0,a+b,'Fehler: private'],ex:'Der Setter übernimmt nur Werte ab 0. Der negative Wert wird ignoriert.'});
+});
+G.kapsel[2].push(()=>{
+ const x=P(CTX),k=x.k,o=x.o[0],S=`set${cap(k.n)}`,vals=[RI(5,20),-RI(1,9),RI(0,30)],add=RI(1,5);let cur=0;
+ const cl=cls(x,{priv:true,set:false}).replace(/\n}$/,`\n\n   void ${S}(int wert) {\n      if (wert >= 0) {\n         ${k.n} = wert;\n      }\n   }\n}`);
+ const L=[newObj(x,0,x.s.v[0],x.f.v[0])],out=[];
+ vals.forEach(v=>{L.push(`${o}.${S}(${v});`);if(v>=0)cur=v;L.push(`println(${o}.${k.g}());`);out.push(cur)});
+ L.push(`${o}.${k.m}(${add});`,`println(${o}.${k.g}());`);out.push(cur+add);
+ return outTask({files:[F(x.c,cl),F('Hauptprogramm_1',L.join('\n'))],ok:out.join('\n'),ex:'Der Setter schützt das Attribut vor negativen Werten. Die Methode zum Erhöhen ändert das Attribut innerhalb der Klasse und darf deshalb direkt darauf zugreifen.'});
+});
+
+/* Arrays */
+G.array[1].push(()=>{
+ const n=RI(3,8);
+ if(R(2))return mc({p:`Gib an, welche Anweisung ein int-Array mit ${n} Elementen korrekt erzeugt.`,ok:`int[] zahlen = new int[${n}];`,wrong:[`int zahlen = new int[${n}];`,`int[] zahlen = new int(${n});`,`int[${n}] zahlen = new int[];`,`int[] zahlen = int[${n}];`,`int[] zahlen = new int[${n-1}];`],ex:'Der Typ `int[]` kennzeichnet ein Array. Mit `new int[n]` wird es mit n Plätzen angelegt.'});
+ const i=RI(0,n-1),j=(i+1)%n,v=RI(2,9);
+ return mc({p:'Gib die Ausgabe des Programms an.',files:[F('Hauptprogramm_1',`int[] zahlen = new int[${n}];\nzahlen[${i}] = ${v};\nprintln(zahlen[${i}] + zahlen[${j}]);`)],ok:v,wrong:[v*2,0,'null','Fehler: Element nicht belegt'],ex:'Ein neu erzeugtes int-Array ist überall mit 0 belegt.'});
+});
+G.array[2].push(()=>{
+ const A=Array.from({length:RI(4,6)},()=>RI(1,12)),f=P([2,3]),B=A.map(v=>v*f),n=A.length;
+ const code=`int[] werte = {${A.join(', ')}};\nfor (int i = 0; i < werte.length; i++) {\n   werte[i] = werte[i] * ${f};\n}\nprintln(werte[1]);\nprintln(werte[werte.length - 1]);\nprintln(werte.length);`;
+ return outTask({files:[F('Hauptprogramm_1',code)],ok:`${B[1]}\n${B[n-1]}\n${n}`,ex:'Die Schleife verändert jedes Element. Die Länge des Arrays bleibt gleich.'});
+});
+G.array[3].push(()=>{
+ const n=RI(5,9),k=RI(2,5);
+ const sol=`int[] vielfache = new int[${n}];\nfor (int i = 0; i < vielfache.length; i++) {\n   vielfache[i] = (i + 1) * ${k};\n}\nfor (int i = 0; i < vielfache.length; i++) {\n   println(vielfache[i]);\n}`;
+ return writeTask({p:`Implementiere ein Hauptprogramm: Erzeuge ein int-Array \`vielfache\` mit ${n} Plätzen. Belege es in einer Schleife mit ${k}, ${2*k}, ${3*k}, … ${n*k}. Gib danach alle Elemente mit einer zweiten Schleife aus. Die Zählvariable darfst du frei benennen.`,
+  checks:[{l:'Array mit new erzeugt',r:[`int\\[\\] vielfache = new int \\[ ${n} \\] ;`]},{l:'Schleife über vielfache.length',r:['for \\( int § = 0 ; § < vielfache\\.length ;']},{l:'Belegung der Elemente',r:[`vielfache \\[ (§) \\] = \\( \\1 \\+ 1 \\) \\* ${k} ;`,`vielfache \\[ (§) \\] = ${k} \\* \\( \\1 \\+ 1 \\) ;`,`vielfache \\[ (§) \\] = \\1 \\* ${k} \\+ ${k} ;`]},{l:'Ausgabe der Elemente',r:['println \\( vielfache \\[ § \\] \\)']}],sol});
+});
+
+/* Objektbeziehungen */
+G.bezieh[1].push(()=>{
+ const r=P(REL),[A,B]=relCode(r),[n1,n2]=shuf(r.nm),[p1,p2]=r.rn;
+ const L=[`${r.rc} ${p1} = new ${r.rc}("${n1}");`,`${r.rc} ${p2} = new ${r.rc}("${n2}");`,`${r.o} ${r.on} = new ${r.o}("${r.ov}");`,'',`${r.on}.${r.set}(${p1});`,`${p1} = ${p2};`,`${r.on}.infoAusgeben();`];
+ return mc({p:'Gib die Ausgabe des Hauptprogramms an. Achte auf die vorletzte Zeile.',files:[F(r.rc,A),F(r.o,B),F('Hauptprogramm_1',L.join('\n'))],ok:`${r.ov}: ${n1}`,wrong:[`${r.ov}: ${n2}`,`${r.ov}: ${r.none}`,'Fehler: NullPointerException',`${r.ov}: ${p1}`],ex:`Beim Setzen wird der Verweis auf das Objekt „${n1}“ gespeichert. Dass die Variable ${p1} danach auf ein anderes Objekt zeigt, ändert an diesem gespeicherten Verweis nichts.`});
+});
+G.bezieh[2].push(()=>{
+ const r=P(REL),[A,B]=relCode(r),[n1,n2]=shuf(r.nm),p1=r.rn[0],on2=r.on.replace('1','2');
+ const L=[`${r.rc} ${p1} = new ${r.rc}("${n1}");`,`${r.o} ${r.on} = new ${r.o}("${r.ov}");`,`${r.o} ${on2} = new ${r.o}("${r.ov} B");`,'',`${r.on}.${r.set}(${p1});`,`${on2}.infoAusgeben();`,`${on2}.${r.set}(${p1});`,`${r.on}.infoAusgeben();`,`${on2}.infoAusgeben();`];
+ return outTask({files:[F(r.rc,A),F(r.o,B),F('Hauptprogramm_1',L.join('\n'))],ok:`${r.ov} B: ${r.none}\n${r.ov}: ${n1}\n${r.ov} B: ${n1}`,ex:`Zwei ${r.o}-Objekte können auf dasselbe ${r.rc}-Objekt verweisen. Vor dem Setzen ist der Verweis null.`});
+});
+
+/* Vererbung */
+G.erbe[1].push(()=>{
+ const h=P(INH),[sa,sb]=shuf(h.subs);
+ return mc({p:`Gib an, welche Attribute ein Objekt der Klasse \`${sa.c}\` besitzt.`,files:[F(h.s,inhCode(h,sa,true)[0]),F(sa.c,inhCode(h,sa,true)[1]),F(sb.c,inhCode(h,sb,false)[1])],ok:`${h.a} und ${sa.x}`,wrong:[`nur ${sa.x}`,`nur ${h.a}`,`${h.a}, ${sa.x} und ${sb.x}`,`${sa.x} und ${sb.x}`],mono:false,ex:`${sa.c} erbt das Attribut ${h.a} von ${h.s} und ergänzt ${sa.x}. Attribute der Schwesterklasse ${sb.c} gehören nicht dazu.`});
+});
+G.erbe[2].push(()=>{
+ const h=P(INH),sb=P(h.subs),nv=P(h.nv),o=sb.c.toLowerCase()+'1';
+ const [A]=inhCode(h,sb,true);
+ const B=`class ${sb.c} extends ${h.s} {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      super(${h.a});\n      this.${sb.x} = ${sb.x};\n   }\n\n   String ${h.m}() {\n      return super.${h.m}() + " / ${sb.r}";\n   }\n}`;
+ const code=`${h.s} o1 = new ${h.s}("${nv}");\n${sb.c} ${o} = new ${sb.c}("${nv}", ${sb.xv});\nprintln(o1.${h.m}());\nprintln(${o}.${h.m}());\nprintln(${o}.${h.g}());`;
+ return outTask({files:[F(h.s,A),F(sb.c,B),F('Hauptprogramm_1',code)],ok:`${h.r}\n${h.r} / ${sb.r}\n${nv}`,ex:'`super.methode()` ruft in einer überschriebenen Methode die Version der Oberklasse auf. So kann man ihr Ergebnis erweitern, statt es ganz zu ersetzen.'});
+});
+G.erbe[3].push(()=>{
+ const h=P(INH),sb=P(h.subs),[A]=inhCode(h,sb,true);
+ const B=`class ${sb.c} extends ${h.s} {\n   ${sb.t} ${sb.x};\n\n   ${sb.c}(String ${h.a}, ${sb.t} ${sb.x}) {\n      super(${h.a});\n      this.${sb.x} = ${sb.x};\n   }\n\n   // Methode hier ergänzen\n}`;
+ const sol=`   String beschreibungGeben() {\n      return ${h.a} + " (" + ${sb.x} + ")";\n   }`;
+ return writeTask({p:`Implementiere in der Klasse \`${sb.c}\` die Methode \`beschreibungGeben()\`. Sie liefert einen Text aus dem geerbten Attribut ${h.a} und dem Attribut ${sb.x}, zum Beispiel „${h.nv[0]} (${sb.xv.replace(/"/g,'')})“. Nutze für ${h.a} entweder das Attribut direkt oder den geerbten Getter \`${h.g}()\`.`,files:[F(h.s,A),F(sb.c,B)],
+  checks:[{l:'Kopf mit Rückgabetyp String',r:['String beschreibungGeben \\( \\) \\{']},{l:`geerbtes ${h.a} wird verwendet`,r:[`return [^;]*(${h.a}|${h.g} \\( \\))[^;]*;`]},{l:`${sb.x} wird verwendet`,r:[`return [^;]*${sb.x}[^;]*;`]},{l:'Klammern im Text',r:['" \\(" \\+[^;]*\\+ "\\)"']}],sol,solT:sb.c,ex:'Eine Unterklasse kann geerbte Attribute und Methoden verwenden, als wären sie in ihr selbst deklariert.'});
+});
+
 
 /* ---------- Regex-Prüfung für Level 3 ---------- */
 function normCode(s){return s.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').trim()}
@@ -655,16 +875,16 @@ function simFor(start,cond,upd){
 }
 
 /* ---------- Zustand ---------- */
-const KEY='javaUeben.v1';
-let S={level:1,topics:TOP.filter(t=>G[t].j===9),pts:0,streak:0,solved:{1:0,2:0,3:0},tries:{1:0,2:0,3:0}};
+const KEY='javaUeben.sitzung';
+let S={level:1,topics:TOP.filter(t=>G[t].j===9),pts:0,streak:0,solved:{1:0,2:0,3:0},tries:{1:0,2:0,3:0},wrong:0,since:Date.now()};
 let T=null,UI={vals:[],tried:false,shown:false,done:false,sel:-1};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.topics)S={...S,...s,topics:s.topics.filter(t=>G[t])}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{const s=JSON.parse(sessionStorage.getItem(KEY));if(s&&s.topics)S={...S,...s,topics:s.topics.filter(t=>G[t])}}catch(e){}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const $=id=>document.getElementById(id);
 function newTask(){
  const ts=S.topics.length?S.topics:TOP;const t=P(ts);const fns=G[t][S.level];
- T=P(fns)();T.topic=t;T.level=S.level;UI={vals:[],tried:false,shown:false,done:false,sel:-1};render();
+ T=P(fns)();T.topic=t;T.level=S.level;T.max=maxPts(T);UI={vals:[],tried:false,shown:false,done:false,wrong:0};render();
 }
 
 /* ---------- Darstellung ---------- */
@@ -673,7 +893,7 @@ function umlBox(u){return `<div class="uml"><div>${esc(u.name)}</div><div>${u.at
 function promptHtml(p){return p.split('\n').map(md).join('<br>')}
 function render(){
  const t=T,box=$('task');
- let h=`<div class="meta"><span class="tag">Level ${t.level}</span><span>${esc(G[t.topic].name)}</span></div><p class="prompt">${promptHtml(t.p)}</p>`;
+ let h=`<div class="meta"><span class="tag">Level ${t.level}</span><span>${esc(G[t.topic].name)}</span><span>· ${ptsTxt(t.max||maxPts(t))} im ersten Versuch</span></div><p class="prompt">${promptHtml(t.p)}</p>`;
  if(t.uml)h+=umlBox(t.uml);
  (t.files||[]).forEach(f=>h+=edBox(f));
  if(t.kind==='mc'){
@@ -711,12 +931,16 @@ function bindTask(){
   });}
 }
 function fb(cls,html){const f=$('fb');f.className='fb on '+cls;f.innerHTML=html}
+function maxPts(t){return t.level}
+const ptsTxt=n=>n===1?'1 Punkt':n+' Punkte';
 function award(ok){
  const L=T.level;
- if(ok&&!UI.done){UI.done=true;S.solved[L]++;
-  const first=!UI.tried,pts=UI.shown?0:(L===1?(first?1:0):L);S.pts+=pts;S.streak=pts?S.streak+1:0;}
- if(!ok)S.streak=0;
- if(!UI.tried)S.tries[L]++;UI.tried=true;save();stats();snap();
+ if(!UI.tried){S.tries[L]++;UI.tried=true}
+ if(UI.done){save();stats();return}
+ if(ok){UI.done=true;S.solved[L]++;const p=UI.wrong?0:T.max;S.pts+=p;S.streak=UI.wrong?0:S.streak+1;
+  $('fb').insertAdjacentHTML('beforeend',`<p class="note"><b>+${ptsTxt(p)}</b>${UI.wrong?` (${UI.wrong} Fehlversuch${UI.wrong>1?'e':''})`:''}</p>`);}
+ else{if(!UI.wrong)$('fb').insertAdjacentHTML('beforeend','<p class="note">Für diese Aufgabe gibt es keine Punkte mehr. Löse sie trotzdem, sie zählt als gelöst.</p>');UI.wrong++;S.wrong++;S.streak=0;}
+ save();stats();
 }
 function pickMC(i,b){
  if(UI.done)return;const ok=i===T.ok;
@@ -741,7 +965,7 @@ function gapsCheck(gaps,vals){
  return gaps.map((g,i)=>{const v=String(vals[i]||"");
   if(!g.re)return gapOk(g,v);
   const n=v.replace(/\s+/g," ").trim().replace(/;$/,"").trim();if(!n)return false;
-  for(const r of g.re){const src=r.replace(/@/g,bound?bound.replace(/[$]/g,"\\function check(){"):"§");
+  for(const r of g.re){const src=r.replace(/@/g,bound||"§");
    const m=n.match(new RegExp("^(?:"+toRe(src).source+")$"));
    if(m){if(g.bind)bound=m[1];return true}}
   return false});
@@ -793,7 +1017,7 @@ function solBox(){
  if(t.kind==='write')$('sol').innerHTML=`<h3>Musterlösung</h3>`+edBox({t:t.solT||'Hauptprogramm_1',c:t.sol})+(t.ex?`<p class="note">${md(t.ex)}</p>`:'');
 }
 function showSol(){
- const t=T;UI.shown=true;
+ const t=T;UI.shown=true;if(!UI.tried){S.tries[t.level]++;UI.tried=true}UI.done=true;S.streak=0;
  if(t.kind==='mc'){document.querySelectorAll('.opt')[t.ok].classList.add('good');fb('info',`<b>Lösung: ${'ABCDE'[t.ok]}.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
  else if(t.kind==='line'){t.ok.forEach(i=>document.querySelectorAll('.lines button')[i].classList.add('good'));fb('info',`<b>Lösung ist markiert.</b> ${md(t.ex||'')}`);UI.done=true;S.streak=0;}
  else if(t.kind==='gap'){const s=solText();s.forEach((v,i)=>{const e=$('g'+i);e.value=v;UI.vals[i]=v;e.classList.add('good');e.classList.remove('wrong')});fb('info',`<b>Lösung eingetragen.</b> ${md(t.ex||'')}`);}
@@ -803,8 +1027,9 @@ function showSol(){
 }
 function stats(){
  $('pts').textContent=S.pts;$('str').textContent=S.streak;
- const mx=Math.max(5,...Object.values(S.solved));
- $('bars').innerHTML=[1,2,3].map(l=>`<div><span>Level ${l}</span><i style="--w:${Math.round(S.solved[l]/mx*100)}%"></i><b>${S.solved[l]}</b></div>`).join('')+'<span class="note">gelöste Aufgaben</span>';
+ const mx=Math.max(5,...Object.values(S.tries));
+ $('bars').innerHTML=[1,2,3].map(l=>`<div><span>Level ${l}</span><i style="--w:${Math.round(S.solved[l]/mx*100)}%"></i><b>${S.solved[l]}/${S.tries[l]}</b></div>`).join('')+`<span class="note">gelöst / bearbeitet · Fehlversuche insgesamt: ${S.wrong}</span>`;
+ const d=new Date(S.since);$('since').textContent=`Sitzung seit ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;
 }
 function topicsUI(){
  [['t9',9],['t10',10]].forEach(([id,j])=>{$(id).innerHTML=TOP.filter(t=>G[t].j===j).map(t=>`<label><input type="checkbox" id="tp-${t}" data-t="${t}" ${S.topics.includes(t)?'checked':''}>${esc(G[t].name)}</label>`).join('')});
@@ -814,7 +1039,6 @@ function levelUI(){document.querySelectorAll('#lv button').forEach(b=>b.setAttri
 document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;save();levelUI();newTask()});
 $('all9').onclick=()=>{S.topics=TOP.filter(t=>G[t].j===9);save();topicsUI();newTask()};
 $('allT').onclick=()=>{S.topics=[...TOP];save();topicsUI();newTask()};
-$('reset').onclick=()=>{S.pts=0;S.streak=0;S.solved={1:0,2:0,3:0};S.tries={1:0,2:0,3:0};save();stats()};
 
 function snap(){}
 const hot=window.claude?.hot;
